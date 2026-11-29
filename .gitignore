@@ -1,0 +1,16 @@
+_site/
+.DS_Store
+node_modules/
+vendor/
+.bundle/
+
+# Local LaTeX notes (root only; papers/*.pdf stay tracked)
+/*.pdf
+/*.tex
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fdb_latexmk
+*.fls

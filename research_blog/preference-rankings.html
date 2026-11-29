@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Preference Learning Does Not Learn the Ranking - Aayushman</title>
+    <meta name="description" content="Class slides on Chen et al., NeurIPS 2024: why preference tuning often leaves the preferred answer ranked below the rejected one.">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <script>
+      try {
+        var t = localStorage.getItem("theme");
+        if (t) document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css?v=36">
+    <script>
+      window.MathJax = {
+        tex: {
+          inlineMath: [["\\(", "\\)"], ["$", "$"]],
+          displayMath: [["\\[", "\\]"], ["$$", "$$"]]
+        },
+        options: { skipHtmlTags: ["script", "noscript", "style", "textarea", "pre", "code"] },
+        startup: { typeset: false }
+      };
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  </head>
+  <body>
+    <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="/">Home</a>
+      <a href="/papers/">Papers</a>
+      <a href="/teaching/">Academic Activities</a>
+      <a href="/research_blog/" aria-current="page">Research Blog</a>
+      <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+      </button>
+    </nav>
+
+    <main class="page">
+      <div class="tag-row">
+        <span class="tag">Preference Learning</span>
+        <span class="tag">Alignment</span>
+        <span class="tag">DPO</span>
+      </div>
+      <h1 class="page-title tight">Preference Learning Does Not Learn the Ranking</h1>
+
+      <div class="byline">
+        <img class="byline-avatar" src="/image/profile.jpg" alt="">
+        <div class="byline-info">
+          <p class="byline-name">Lecture slides by <span class="authors">Aayushman</span></p>
+          <p class="byline-sub">September 28, 2026 &middot; Chen et al., NeurIPS 2024</p>
+        </div>
+      </div>
+
+      <article class="content">
+<div class="deck" data-deck>
+  <div class="deck-bar">
+    <a class="deck-home" href="/" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 L12 4 L20 10.5"/><path d="M7 10 V20 H17 V10"/></svg></a>
+    <button type="button" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
+    <button type="button" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 L16 12 L9 19"/></svg></button>
+    <span data-count></span>
+  </div>
+
+  <section class="slide slide-title">
+    <h2>Preference learning does not learn the ranking</h2>
+    <p>Chen, Malladi, Zhang, Chen, Zhang, Ranganath, and Cho.</p>
+  </section>
+
+  <section class="slide">
+    <h2>Why do these algorithms work?</h2>
+    <ul>
+      <li>Each prompt \(x\) has a preferred answer \(y_w\) and a rejected answer \(y_l\).</li>
+      <li>DPO and RLHF tune a model \(\pi_\theta\) starting from a reference \(\pi_{\mathrm{ref}}\).</li>
+      <li>Common belief: training makes \(\pi_\theta(y_w \mid x) &gt; \pi_\theta(y_l \mid x)\).</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <h2>Ranking accuracy vs. reward accuracy</h2>
+    <div class="math">\[
+      \mathcal{R}(x, y_w, y_l; \pi_\theta)
+      = \begin{cases}
+          1 &amp; \pi_\theta(y_w \mid x) \ge \pi_\theta(y_l \mid x) \\
+          0 &amp; \text{otherwise.}
+        \end{cases}
+    \]</div>
+    <ul>
+      <li><strong>Ranking accuracy:</strong> checks \(\pi_\theta(y_w \mid x) \ge \pi_\theta(y_l \mid x)\) &mdash; does the model itself prefer \(y_w\)?</li>
+      <li><strong>Reward accuracy:</strong> checks \(\frac{\pi_\theta(y_w \mid x)}{\pi_{\mathrm{ref}}(y_w \mid x)} &gt; \frac{\pi_\theta(y_l \mid x)}{\pi_{\mathrm{ref}}(y_l \mid x)}\) &mdash; did \(\pi_\theta\) only improve over \(\pi_{\mathrm{ref}}\)?</li>
+      <li>A pair can have reward accuracy \(1\) and ranking accuracy \(0\); at test time \(\pi_{\mathrm{ref}}\) is gone, so \(\pi_\theta\) is what matters.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <h2>Both sides of training sit under 60%</h2>
+    <div class="anno">
+      <img class="paper-fig" src="/assets/pref-fig1.png" alt="Ranking accuracy of reference models and preference-tuned models.">
+    </div>
+    <ul>
+      <li>Almost every model, before and after preference tuning, lands left of 60%.</li>
+      <li>Synthetic Instruct GPT-J is the exception.</li>
+      <li>UltraFeedback ranks all 4 outputs at once, so chance is lower there.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <h2>Both sides of training sit under 60%</h2>
+    <div class="anno">
+      <img class="paper-fig" src="/assets/pref-fig1.png" alt="Ranking accuracy of reference models and preference-tuned models.">
+      <svg class="marks" viewBox="0 0 1534 367" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <rect x="588" y="176" width="150" height="50" rx="6" fill="rgba(29,78,216,0.10)" stroke="#1d4ed8" stroke-width="4"/>
+        <rect x="1134" y="176" width="174" height="50" rx="6" fill="rgba(29,78,216,0.10)" stroke="#1d4ed8" stroke-width="4"/>
+        <text x="663" y="268" text-anchor="middle" fill="#1e3a8a" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" paint-order="stroke" font-family="Source Serif 4, Georgia, serif" font-size="30" font-weight="700">exception</text>
+        <text x="1221" y="268" text-anchor="middle" fill="#1e3a8a" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" paint-order="stroke" font-family="Source Serif 4, Georgia, serif" font-size="30" font-weight="700">exception</text>
+      </svg>
+    </div>
+    <ul>
+      <li>Almost every model, before and after preference tuning, lands left of 60%.</li>
+      <li>Synthetic Instruct GPT-J is the exception.</li>
+      <li>UltraFeedback ranks all 4 outputs at once, so chance is lower there.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <h2>The easy case needs a reference that is already right</h2>
+    <div class="thm">
+      <p class="thm-h">Proposition 2.6</p>
+      <p class="thm-b">If \(\pi_{\mathrm{ref}}(y_w \mid x) \ge \pi_{\mathrm{ref}}(y_l \mid x)\) and the DPO loss on that pair is at most \(0.6\), then \(\mathcal{R}=1\).</p>
+    </div>
+    <ul>
+      <li>A loss of \(0.6\) is already past \(\ln 2 \approx 0.69\), where the sigmoid crosses \(1/2\).</li>
+      <li>So the update boosts \(y_w\) at least as much as \(y_l\), relative to the reference.</li>
+      <li>If the reference was already right, the model stays right&mdash;but real references miss half the pairs.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <h2>Perfect optimization still copies the reference</h2>
+    <div class="math">\[
+      \frac{\pi^\star(y_w \mid x)}{\pi^\star(y_l \mid x)}
+      =
+      \frac{\pi_{\mathrm{ref}}(y_w \mid x)}{\pi_{\mathrm{ref}}(y_l \mid x)}
+      \left( \frac{\alpha}{1-\alpha} \right)^{1/\beta},
+      \qquad
+      \mathcal{R}^\star = \mathbb{E}\!\left[1\!\left[\frac{\pi^\star(y_w \mid x)}{\pi^\star(y_l \mid x)} &gt; 1\right]\right].
+    \]</div>
+    <ul>
+      <li>\(\alpha\) is the share of human raters who preferred \(y_w\) over \(y_l\).</li>
+      <li>The optimal DPO or RLHF policy multiplies the reference odds by the vote odds raised to \(1/\beta\).</li>
+      <li>Counting how often that ratio exceeds \(1\) gives the idealized accuracy \(\mathcal{R}^\star\) without training.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <h2>Proof, step by step</h2>
+    <p class="proof-goal"><strong>Show</strong> that the DPO and RLHF optimum satisfies
+      \(\displaystyle \frac{\pi^\star(y_w \mid x)}{\pi^\star(y_l \mid x)} = \frac{\pi_{\mathrm{ref}}(y_w \mid x)}{\pi_{\mathrm{ref}}(y_l \mid x)}\left(\frac{\alpha}{1-\alpha}\right)^{1/\beta}\).</p>
+    <ol class="proof">
+      <li class="proof-step" data-step="1">
+        <div class="proof-math">\(\displaystyle r(x, y) = \beta \log \frac{\pi(y \mid x)}{\pi_{\mathrm{ref}}(y \mid x)} + \beta \log Z(x)\)</div>
+        <p class="proof-why">KL-regularized optimal reward.</p>
+      </li>
+      <li class="proof-step" data-step="2">
+        <div class="proof-math">\(\displaystyle \pi(y_w \succ y_l \mid x) = \sigma\!\big(r(x, y_w) - r(x, y_l)\big)\)</div>
+        <p class="proof-why">Bradley-Terry; \(Z(x)\) cancels.</p>
+      </li>
+      <li class="proof-step" data-step="3">
+        <div class="proof-math">\(\displaystyle \sigma\!\big(r^\star(x, y_w) - r^\star(x, y_l)\big) = \alpha \;\Longrightarrow\; r^\star(x, y_w) - r^\star(x, y_l) = \log \frac{\alpha}{1-\alpha}\)</div>
+        <p class="proof-why">Match vote share \(\alpha\) and invert \(\sigma\).</p>
+      </li>
+      <li class="proof-step" data-step="4">
+        <div class="proof-math">\(\displaystyle \frac{\pi^\star(y_w \mid x)}{\pi^\star(y_l \mid x)} = \frac{\pi_{\mathrm{ref}}(y_w \mid x)}{\pi_{\mathrm{ref}}(y_l \mid x)}\left(\frac{\alpha}{1-\alpha}\right)^{1/\beta}\)</div>
+        <p class="proof-why">Divide by \(\beta &gt; 0\) and exponentiate. \(\blacksquare\)</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="slide">
+    <h2>Observed accuracy misses the ideal</h2>
+    <table class="slide-table">
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Length-norm.</th>
+          <th>Ideal median</th>
+          <th>Raw</th>
+          <th>Ideal median</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Zephyr-7B-DPO</td><td>54%</td><td class="ideal">98%</td><td>42%</td><td class="ideal">99%</td></tr>
+        <tr><td>Tulu-2-DPO-7B</td><td>53%</td><td class="ideal">97%</td><td>42%</td><td class="ideal">99%</td></tr>
+        <tr><td>Gemma-7B-IT</td><td>54%</td><td class="ideal">73%</td><td>40%</td><td class="ideal">93%</td></tr>
+        <tr><td>Llama-2-7B-Chat</td><td>53%</td><td class="ideal">97%</td><td>40%</td><td class="ideal">99%</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li>The gap to the median ideal runs from 19 points (Gemma, length-norm.) to 59 points (Llama 2 Chat, raw).</li>
+      <li>Even the ideal is not always 100%; it still depends on \(\beta\) and on a flawed reference.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <h2>What causes the alignment gap?</h2>
+    <div class="anno">
+      <img class="paper-fig" src="/assets/pref-fig2.png" alt="DPO loss, reward margin, and how many pairs flip during training.">
+    </div>
+    <ul>
+      <li>Before the dashed line, the loss falls in every bucket, including pairs that stay wrong.</li>
+      <li>The reward margin on pairs that were already correct climbs.</li>
+      <li>Under 10% of the originally wrong pairs flip before overfitting.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <h2>What causes the alignment gap?</h2>
+    <div class="anno">
+      <img class="paper-fig" src="/assets/pref-fig2.png" alt="DPO loss, reward margin, and how many pairs flip during training.">
+      <svg class="marks" viewBox="0 0 1534 463" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#1d4ed8"/></marker>
+        </defs>
+        <rect x="264" y="204" width="56" height="130" rx="6" fill="rgba(29,78,216,0.10)" stroke="#1d4ed8" stroke-width="4"/>
+        <line x1="214" y1="272" x2="258" y2="272" stroke="#1d4ed8" stroke-width="4" stroke-linecap="round" marker-end="url(#arr2)"/>
+        <text x="208" y="282" text-anchor="end" fill="#1e3a8a" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" paint-order="stroke" font-family="Source Serif 4, Georgia, serif" font-size="30" font-weight="700">loss falls</text>
+        <rect x="824" y="62" width="94" height="40" rx="6" fill="rgba(29,78,216,0.10)" stroke="#1d4ed8" stroke-width="4"/>
+        <text x="656" y="92" text-anchor="start" fill="#1e3a8a" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" paint-order="stroke" font-family="Source Serif 4, Georgia, serif" font-size="26" font-weight="700">margin</text>
+        <text x="656" y="120" text-anchor="start" fill="#1e3a8a" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" paint-order="stroke" font-family="Source Serif 4, Georgia, serif" font-size="26" font-weight="700">rises</text>
+        <line x1="748" y1="84" x2="818" y2="80" stroke="#1d4ed8" stroke-width="4" stroke-linecap="round" marker-end="url(#arr2)"/>
+        <rect x="1038" y="298" width="58" height="36" rx="6" fill="rgba(29,78,216,0.10)" stroke="#1d4ed8" stroke-width="4"/>
+        <line x1="1166" y1="318" x2="1102" y2="318" stroke="#1d4ed8" stroke-width="4" stroke-linecap="round" marker-end="url(#arr2)"/>
+        <text x="1172" y="326" text-anchor="start" fill="#1e3a8a" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" paint-order="stroke" font-family="Source Serif 4, Georgia, serif" font-size="30" font-weight="700">few flips</text>
+      </svg>
+    </div>
+    <ul>
+      <li>Before the dashed line, the loss falls in every bucket, including pairs that stay wrong.</li>
+      <li>The reward margin on pairs that were already correct climbs.</li>
+      <li>Under 10% of the originally wrong pairs flip before overfitting.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <h2>A wrong reference sets a tiny loss ceiling</h2>
+    <div class="math">\[
+      c = \log \frac{\pi_{\mathrm{ref}}(y_l \mid x)}{\pi_{\mathrm{ref}}(y_w \mid x)}.
+    \]</div>
+    <div class="thm">
+      <p class="thm-h">Theorem 4.1</p>
+      <p class="thm-b">\(\mathcal{R}=1\) if and only if the DPO loss on that pair is at most \(-\log \sigma(\beta c)\).</p>
+    </div>
+    <ul>
+      <li>The loss is a sigmoid of the model log-ratio, shifted by the reference&rsquo;s mistake \(c\).</li>
+      <li>The ranking flips only when the model log-ratio crosses \(0\).</li>
+      <li>If the reference prefers the loser (\(c&gt;0\)), the loss must get tiny before that crossing happens.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <h2>Proof, step by step</h2>
+    <p class="proof-goal"><strong>Let</strong> \(c = \log \frac{\pi_{\mathrm{ref}}(y_l \mid x)}{\pi_{\mathrm{ref}}(y_w \mid x)}\) and \(m = \log \frac{\pi_\theta(y_w \mid x)}{\pi_\theta(y_l \mid x)}\). <strong>Show</strong> \(\mathcal{R} = 1 \iff \mathcal{L}_{\mathrm{DPO}} \le -\log \sigma(\beta c)\).</p>
+    <ol class="proof">
+      <li class="proof-step" data-step="1">
+        <div class="proof-math">\(\displaystyle \mathcal{L}_{\mathrm{DPO}} = -\log \sigma\big(\beta(m + c)\big)\)</div>
+        <p class="proof-why">Definition 2.2, split into \(m\) and \(c\).</p>
+      </li>
+      <li class="proof-step" data-step="2">
+        <div class="proof-math">\(\displaystyle \mathcal{R} = 1 \;\Longleftrightarrow\; \pi_\theta(y_w \mid x) \ge \pi_\theta(y_l \mid x) \;\Longleftrightarrow\; m \ge 0\)</div>
+        <p class="proof-why">Definition 2.3.</p>
+      </li>
+      <li class="proof-step" data-step="3">
+        <div class="proof-math">\(\displaystyle m \ge 0 \;\Longleftrightarrow\; \beta(m + c) \ge \beta c\)</div>
+        <p class="proof-why">Add \(c\), multiply by \(\beta &gt; 0\).</p>
+      </li>
+      <li class="proof-step" data-step="4">
+        <div class="proof-math">\(\displaystyle \beta(m + c) \ge \beta c \;\Longleftrightarrow\; \mathcal{L}_{\mathrm{DPO}} \le -\log \sigma(\beta c)\)</div>
+        <p class="proof-why">\(-\log \sigma\) is strictly decreasing. \(\blacksquare\)</p>
+      </li>
+      <li class="proof-head" data-step="5">Why the ceiling is tiny when the reference is wrong</li>
+      <li class="proof-step" data-step="5">
+        <div class="proof-math">\(\displaystyle c \gg 0: \quad -\log \sigma(\beta c) = \log\!\big(1 + e^{-\beta c}\big) \approx e^{-\beta c}\)</div>
+        <p class="proof-why">\(\beta = 0.1,\ c = 100\): about \(4.5 \times 10^{-5}\).</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="slide">
+    <h2>Why a ranking is hard to flip</h2>
+    <div class="anno">
+      <img class="paper-fig" src="/assets/pref-fig3.png" alt="DPO loss against the reference log-ratio, colored by whether the ranking is correct.">
+    </div>
+    <ul>
+      <li>Blue points, the correct rankings, sit where the reference already preferred \(y_w\).</li>
+      <li>The dashed curve is \(f(c) = -\log \sigma(\beta c)\), the ceiling from Theorem 4.1.</li>
+      <li>Orange points to the right of 0 have to reach a near-zero loss before the ranking can flip.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <h2>Why a ranking is hard to flip</h2>
+    <div class="anno">
+      <img class="paper-fig" src="/assets/pref-fig3.png" alt="DPO loss against the reference log-ratio, colored by whether the ranking is correct.">
+      <svg class="marks" viewBox="0 0 1478 380" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <marker id="arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#1d4ed8"/></marker>
+        </defs>
+        <rect x="770" y="188" width="118" height="112" rx="6" fill="rgba(29,78,216,0.10)" stroke="#1d4ed8" stroke-width="4"/>
+        <text x="792" y="148" text-anchor="start" fill="#1e3a8a" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" paint-order="stroke" font-family="Source Serif 4, Georgia, serif" font-size="22" font-weight="700">boundary</text>
+        <line x1="800" y1="156" x2="776" y2="186" stroke="#1d4ed8" stroke-width="4" stroke-linecap="round" marker-end="url(#arr3)"/>
+      </svg>
+    </div>
+    <ul>
+      <li>Blue points, the correct rankings, sit where the reference already preferred \(y_w\).</li>
+      <li>The dashed curve is \(f(c) = -\log \sigma(\beta c)\), the ceiling from Theorem 4.1.</li>
+      <li>Orange points to the right of 0 have to reach a near-zero loss before the ranking can flip.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <h2>Win rate follows the ranking only nearby</h2>
+    <div class="anno">
+      <img class="paper-fig" src="/assets/pref-fig4.png" alt="Ranking accuracy and win rate versus distance from the reference.">
+    </div>
+    <ul>
+      <li>While \(\lVert \theta - \theta_{\mathrm{ref}} \rVert\) is small, ranking accuracy and win rate rise together.</li>
+      <li>Farther out they split: ranking accuracy can still rise while win rate falls.</li>
+      <li>A larger \(\gamma\), which trusts the reference more, keeps the two curves together (\(\gamma = 1\) is DPO).</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <h2>Win rate follows the ranking only nearby</h2>
+    <div class="anno">
+      <img class="paper-fig" src="/assets/pref-fig4.png" alt="Ranking accuracy and win rate versus distance from the reference.">
+      <svg class="marks" viewBox="0 0 1478 334" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <rect x="280" y="46" width="117" height="212" rx="6" fill="rgba(29,78,216,0.10)" stroke="#1d4ed8" stroke-width="4"/>
+        <rect x="401" y="46" width="198" height="212" rx="6" fill="rgba(217,119,6,0.12)" stroke="#b45309" stroke-width="4"/>
+        <text x="338" y="34" text-anchor="middle" fill="#1e3a8a" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" paint-order="stroke" font-family="Source Serif 4, Georgia, serif" font-size="28" font-weight="700">together</text>
+        <text x="500" y="34" text-anchor="middle" fill="#92400e" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" paint-order="stroke" font-family="Source Serif 4, Georgia, serif" font-size="28" font-weight="700">they split</text>
+        <rect x="866" y="40" width="247" height="220" rx="6" fill="rgba(29,78,216,0.10)" stroke="#1d4ed8" stroke-width="4"/>
+        <rect x="1117" y="40" width="80" height="220" rx="6" fill="rgba(217,119,6,0.12)" stroke="#b45309" stroke-width="4"/>
+        <text x="990" y="30" text-anchor="middle" fill="#1e3a8a" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" paint-order="stroke" font-family="Source Serif 4, Georgia, serif" font-size="28" font-weight="700">together</text>
+        <text x="1157" y="30" text-anchor="middle" fill="#92400e" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" paint-order="stroke" font-family="Source Serif 4, Georgia, serif" font-size="28" font-weight="700">split</text>
+      </svg>
+    </div>
+    <ul>
+      <li>While \(\lVert \theta - \theta_{\mathrm{ref}} \rVert\) is small, ranking accuracy and win rate rise together.</li>
+      <li>Farther out they split: ranking accuracy can still rise while win rate falls.</li>
+      <li>A larger \(\gamma\), which trusts the reference more, keeps the two curves together (\(\gamma = 1\) is DPO).</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <h2>Where do we go from here?</h2>
+    <ul>
+      <li>Check both offline and online metrics during training.</li>
+      <li>Reconsider KL divergence as the regularizer.</li>
+      <li>Reduce reliance on a poorly aligned reference, or start from a stronger one.</li>
+      <li>Use a target margin, and stop rewarding an ever-wider margin.</li>
+      <li>Refresh the data with on-policy samples sooner than the usual schedule.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <h2>What to keep</h2>
+    <ul>
+      <li>The objective can say one thing while the checkpoint does another.</li>
+      <li>A good ranker is not the same object as a good generator.</li>
+      <li>A split of the data, pair by pair, tells you more than the average loss.</li>
+      <li>These methods are sensitive to the gap between the dataset and the policy you sample from.</li>
+    </ul>
+  </section>
+</div>
+      </article>
+    </main>
+    <script src="/assets/slides.js?v=8" defer></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        if (window.initSlides) window.initSlides(document);
+      });
+    </script>
+    <script src="/assets/theme-toggle.js?v=9" defer></script>
+    <script src="/assets/back-to-top.js?v=9" defer></script>
+  </body>
+</html>
