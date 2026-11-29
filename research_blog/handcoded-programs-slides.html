@@ -4,16 +4,16 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <title>Hand-Coded Process and Outcome Programs in One Transformer - Aayushman</title>
-    <meta name="description" content="An interactive walkthrough of two exact hand-coded programs for modular letter counting written into the exact same two-block causal Transformer: token and slot encodings, attention pointers, ReLU gates and triangle bumps, and live matrix-by-matrix execution.">
+    <title>Two Exact Programs in One Transformer: Step-by-Step vs. Direct-Answer Counting - Aayushman</title>
+    <meta name="description" content="A complete, reproducible walkthrough of two exact algorithms for modular letter counting—an iterative step-by-step executor and a single-shot direct-answer executor—written into the exact same two-layer causal Transformer, with finite-temperature margin proofs, interactive figures, and standalone PyTorch code.">
     <meta property="og:type" content="article">
-    <meta property="og:title" content="Hand-Coded Process and Outcome Programs in One Transformer">
-    <meta property="og:description" content="Two exact programs for modular letter counting—one step-by-step, one all-at-once—written into the exact same two-block Transformer and computed live in the browser.">
+    <meta property="og:title" content="Two Exact Programs in One Transformer: Step-by-Step vs. Direct-Answer Counting">
+    <meta property="og:description" content="Two exact algorithms for modular letter counting—one step-by-step, one all-at-once—written into one shared two-layer causal Transformer, with exact weights, margin certification, interactive figures, and reproducible PyTorch code.">
     <meta property="og:url" content="https://aayushmanda.github.io/research_blog/handcoded-programs-slides.html">
     <meta property="og:image" content="https://aayushmanda.github.io/image/profile.jpg">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Hand-Coded Process and Outcome Programs in One Transformer">
-    <meta name="twitter:description" content="Two exact programs for modular letter counting—one step-by-step, one all-at-once—written into the exact same two-block Transformer and computed live in the browser.">
+    <meta name="twitter:title" content="Two Exact Programs in One Transformer: Step-by-Step vs. Direct-Answer Counting">
+    <meta name="twitter:description" content="Two exact algorithms for modular letter counting—one step-by-step, one all-at-once—written into one shared two-layer causal Transformer, with exact weights, margin certification, interactive figures, and reproducible PyTorch code.">
     <meta name="twitter:image" content="https://aayushmanda.github.io/image/profile.jpg">
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
     <link rel="alternate" type="application/rss+xml" title="Aayushman" href="/feed.xml">
@@ -31,10 +31,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/style.css?v=43">
     <style>
-      /* Allow wide interactive cards to span the full .page container (920px) while prose stays 42rem */
+      /* Wide figure cards break out cleanly up to 900px while prose stays comfortable */
       .hc-wide {
-        width: min(100vw - 2.5rem, 920px);
-        margin: 1.5rem 0 2rem;
+        width: min(100vw - 2.5rem, 900px);
+        margin: 1.4rem 0 1.9rem;
       }
       @media (max-width: 720px) {
         .hc-wide {
@@ -43,35 +43,46 @@
       }
       .hc-card {
         color-scheme: light;
-        padding: 1rem 1.15rem 0.9rem;
-        border: 1px solid #d5dae2;
-        border-radius: 2px;
+        padding: 1.05rem 1.2rem 0.95rem;
+        border: 1px solid #d5dce6;
+        border-radius: 6px;
         background: #ffffff;
-        color: #111315;
+        color: #111318;
         font-family: var(--font-serif);
-        box-shadow: none;
       }
       .hc-card .fig {
         margin: 0.25rem 0 0.45rem;
         max-width: 100%;
       }
+      .hc-card svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
       .hc-card-label {
-        margin: 0 0 0.55rem;
-        color: #1e3a8a;
+        margin: 0 0 0.6rem;
+        color: #1d5fd6;
         font-family: var(--font-sans);
-        font-size: 0.76rem;
+        font-size: 0.78rem;
         font-weight: 700;
-        letter-spacing: 0.06em;
+        letter-spacing: 0.055em;
         text-transform: uppercase;
+      }
+      .hc-caption {
+        margin: 0.5rem 0 0;
+        color: #4b5563;
+        font-family: var(--font-sans);
+        font-size: 0.9rem;
+        line-height: 1.48;
       }
       .hc-controls {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.35rem 0.5rem;
+        gap: 0.35rem 0.45rem;
         margin: 0 0 0.65rem;
         font-family: var(--font-sans);
-        font-size: 0.92rem;
+        font-size: 0.9rem;
       }
       .hc-controls .lbl {
         margin-left: 0.4rem;
@@ -85,41 +96,44 @@
         min-width: 3.4rem;
         text-align: center;
         font-weight: 700;
-        color: #1e3a8a;
+        color: #1d5fd6;
       }
       .hc-btn {
-        padding: 0.18rem 0.62rem;
-        border: 1px solid #bfdbfe;
-        border-radius: 6px;
+        padding: 0.2rem 0.72rem;
+        border: 1px solid #c7d9fb;
+        border-radius: 999px;
         background: #ffffff;
-        color: #1e3a8a;
+        color: #1d5fd6;
         font: inherit;
-        font-size: 0.88rem;
+        font-size: 0.86rem;
+        font-weight: 600;
         cursor: pointer;
+        transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
       }
       .hc-btn:hover {
-        background: #eff6ff;
+        background: #ebf2ff;
+        border-color: #1d5fd6;
       }
       .hc-btn.on {
-        border-color: #1d4ed8;
-        background: #1d4ed8;
+        border-color: #1d5fd6;
+        background: #1d5fd6;
         color: #ffffff;
       }
       .hc-btn.letter {
-        min-width: 2rem;
-        font-family: ui-monospace, Menlo, monospace;
+        min-width: 2.1rem;
+        font-family: var(--font-mono);
       }
       .hc-info {
-        margin: 0.35rem 0 0.2rem;
+        margin: 0.4rem 0 0.2rem;
         color: #374151;
         font-family: var(--font-sans);
-        font-size: 0.92rem;
-        line-height: 1.45;
+        font-size: 0.91rem;
+        line-height: 1.48;
       }
       .hc-grid {
         display: grid;
         grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-        gap: 0.9rem 1.4rem;
+        gap: 0.95rem 1.4rem;
         align-items: start;
       }
       .hc-grid.heat {
@@ -162,103 +176,87 @@
         flex-wrap: wrap;
         align-items: center;
         gap: 0.28rem;
-        margin: 0 0 0.4rem;
+        margin: 0 0 0.45rem;
         font-family: var(--font-sans);
       }
       .hc-out-name {
         width: 4.8rem;
-        color: #1d4ed8;
-        font-size: 0.95rem;
+        color: #1d5fd6;
+        font-size: 0.94rem;
         font-weight: 700;
       }
       .hc-chip {
-        min-width: 1.6rem;
-        padding: 0.08rem 0.38rem;
-        border: 1px solid #c2410c;
+        min-width: 1.65rem;
+        padding: 0.08rem 0.4rem;
+        border: 1px solid #d95f02;
         border-radius: 5px;
-        background: #ffedd5;
-        color: #1f2937;
+        background: #fff3e6;
+        color: #111318;
         text-align: center;
-        font-size: 0.9rem;
+        font-size: 0.88rem;
+        font-family: var(--font-mono);
       }
       .hc-chip.val {
-        color: #1d4ed8;
-        font-weight: 600;
+        color: #1d5fd6;
+        font-weight: 700;
       }
       .hc-ok,
       .hc-bad {
         margin-left: 0.4rem;
-        font-size: 0.9rem;
+        font-size: 0.88rem;
         font-weight: 700;
       }
       .hc-ok {
-        color: #15803d;
+        color: #0f766e;
       }
       .hc-bad {
-        color: #b91c1c;
+        color: #dc2626;
       }
-      .idea,
-      .gen {
-        margin: 0 0 1.25rem;
-        padding: 0.65rem 0.95rem;
-        border-radius: 0 8px 8px 0;
-        font-size: 1.05rem;
-        line-height: 1.5;
-      }
-      .idea {
-        border-left: 4px solid #c2410c;
-        background: #fff7ed;
+      /* Callouts */
+      .callout {
+        margin: 1.1rem 0 1.4rem;
+        padding: 0.85rem 1.05rem;
+        border-left: 3.5px solid var(--accent);
+        border-radius: 0 6px 6px 0;
+        background: var(--bg-elevated);
         color: var(--fg);
       }
-      .gen {
-        border-left: 4px solid #1d4ed8;
-        background: #eff6ff;
-        color: var(--fg);
+      .callout.warm {
+        border-left-color: #d95f02;
       }
-      @media (prefers-color-scheme: dark) {
-        :root:not([data-theme="light"]) .idea {
-          border-left-color: #fb923c;
-          background: #2a1d14;
-        }
-        :root:not([data-theme="light"]) .gen {
-          border-left-color: #60a5fa;
-          background: #172030;
-        }
+      .callout.proof {
+        border-left-color: #0f766e;
       }
-      :root[data-theme="dark"] .idea {
-        border-left-color: #fb923c;
-        background: #2a1d14;
-      }
-      :root[data-theme="dark"] .gen {
-        border-left-color: #60a5fa;
-        background: #172030;
-      }
-      .tag-ex,
-      .tag-gen {
+      .callout-title {
         display: inline-block;
         margin-right: 0.45rem;
-        padding: 0.05rem 0.42rem;
-        border-radius: 4px;
-        color: #ffffff;
+        color: var(--accent);
         font-family: var(--font-sans);
-        font-size: 0.72rem;
+        font-size: 0.76rem;
         font-weight: 700;
-        letter-spacing: 0.05em;
+        letter-spacing: 0.06em;
         text-transform: uppercase;
-        vertical-align: 0.12em;
       }
-      .tag-ex {
-        background: #c2410c;
+      .callout.warm .callout-title {
+        color: #d95f02;
       }
-      .tag-gen {
-        background: #1d4ed8;
+      .callout.proof .callout-title {
+        color: #0f766e;
       }
+      .callout p {
+        margin: 0;
+      }
+      .callout p + p {
+        margin-top: 0.5rem;
+      }
+      /* Equation blocks */
       .eq-block {
-        margin: 0 0 1.2rem;
-        padding: 0.65rem 0.9rem;
+        margin: 1rem 0 1.3rem;
+        padding: 0.8rem 1rem;
         border: 1px solid var(--border);
         border-radius: 6px;
         background: var(--bg-elevated);
+        overflow-x: auto;
       }
       .eq-row {
         display: flex;
@@ -266,18 +264,77 @@
         align-items: baseline;
         justify-content: space-between;
         gap: 0.6rem;
-        margin: 0 0 0.35rem;
-        padding: 0.15rem 0.25rem;
-        font-size: 1.08rem;
+        margin: 0 0 0.4rem;
+        padding: 0.12rem 0.15rem;
       }
       .eq-row:last-child {
         margin-bottom: 0;
       }
       .eq-row .shape {
         color: var(--fg-muted);
-        font-family: var(--font-sans);
-        font-size: 0.86rem;
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
       }
+      /* TOC */
+      .toc-box {
+        margin: 1.25rem 0 1.6rem;
+        padding: 0.85rem 1.1rem;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--bg-elevated);
+      }
+      .toc-box summary {
+        cursor: pointer;
+        font-weight: 700;
+        color: var(--fg);
+      }
+      .toc-box ol {
+        margin: 0.6rem 0 0.1rem;
+        padding-left: 1.25rem;
+        columns: 2;
+        column-gap: 1.8rem;
+        font-size: 0.94rem;
+      }
+      @media (max-width: 640px) {
+        .toc-box ol {
+          columns: 1;
+        }
+      }
+      .toc-box li {
+        margin-bottom: 0.25rem;
+      }
+      /* Action bar for downloading script */
+      .repro-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.65rem;
+        margin: 0.9rem 0 1.15rem;
+      }
+      .repro-dl {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.42rem 0.95rem;
+        border: 1px solid var(--accent);
+        border-radius: 999px;
+        background: var(--accent);
+        color: var(--accent-fg);
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .repro-dl:hover {
+        background: var(--accent-hover);
+        border-color: var(--accent-hover);
+        color: var(--accent-fg);
+        text-decoration: none;
+      }
+      .repro-meta {
+        color: var(--fg-muted);
+        font-size: 0.88rem;
+      }
+      /* Matrix walkthrough */
       .mx-grid {
         display: grid;
         grid-template-columns: minmax(0, 1.55fr) minmax(17rem, 1fr);
@@ -301,59 +358,59 @@
         height: 0;
       }
       .mx-ctl .hc-btn {
-        font-size: 0.82rem;
-        padding: 0.12rem 0.48rem;
+        font-size: 0.81rem;
+        padding: 0.14rem 0.56rem;
       }
       .mx-stage {
-        margin: 0 0 0.2rem;
-        color: #1e3a8a;
+        margin: 0 0 0.22rem;
+        color: #1d5fd6;
         font-family: var(--font-sans);
-        font-size: 0.92rem;
+        font-size: 0.9rem;
         font-weight: 700;
         letter-spacing: 0.02em;
       }
       .mx-formula {
         margin: 0 0 0.45rem;
-        color: #111827;
-        font-size: 1.15rem;
+        color: #111318;
+        font-size: 1.12rem;
       }
       .mx-shape {
         display: block;
-        color: #6b7280;
-        font-family: var(--font-sans);
-        font-size: 0.78rem;
+        color: #5b6472;
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
       }
       .mx-why {
         margin: 0 0 0.55rem;
         color: #1f2937;
-        font-size: 0.98rem;
-        line-height: 1.45;
+        font-size: 0.96rem;
+        line-height: 1.46;
       }
       .mx-focus {
-        padding: 0.5rem 0.75rem;
-        border-left: 4px solid #c2410c;
-        border-radius: 0 8px 8px 0;
+        padding: 0.55rem 0.8rem;
+        border-left: 3.5px solid #d95f02;
+        border-radius: 0 6px 6px 0;
         background: #fff7ed;
-        color: #1f2937;
+        color: #111318;
       }
       .mx-focus p {
         margin: 0 0 0.22rem;
         font-family: var(--font-sans);
-        font-size: 0.88rem;
+        font-size: 0.86rem;
         line-height: 1.38;
       }
       .mx-focus .mx-fh {
         font-weight: 700;
       }
       .mx-focus .mx-more {
-        color: #6b7280;
+        color: #5b6472;
       }
       .content table.mx-terms {
         width: auto;
         margin: 0.15rem 0 0.3rem;
         border-collapse: collapse;
         background: transparent;
-        font-size: 0.84rem;
+        font-size: 0.83rem;
         font-variant-numeric: tabular-nums;
       }
       .content table.mx-terms th,
@@ -365,7 +422,7 @@
         font-weight: 400;
       }
       .content table.mx-terms th {
-        color: #6b7280;
+        color: #5b6472;
       }
       .content table.mx-terms td:first-child,
       .content table.mx-terms th:first-child {
@@ -376,12 +433,12 @@
         margin: 0.45rem 0 0;
         color: #4b5563;
         font-family: var(--font-sans);
-        font-size: 0.84rem;
-        line-height: 1.4;
+        font-size: 0.83rem;
+        line-height: 1.42;
       }
       .mx-passinfo {
         min-width: 0;
-        color: #15803d;
+        color: #0f766e;
         text-align: left;
       }
       .mx-anim .mx-in {
@@ -399,6 +456,12 @@
         from { opacity: 0; }
         to { opacity: 1; }
       }
+      @media (prefers-reduced-motion: reduce) {
+        .mx-anim .mx-in,
+        .mx-anim .mx-late {
+          animation: none;
+        }
+      }
       .gen-svg svg {
         max-height: 48vh;
       }
@@ -409,30 +472,51 @@
         margin: 0 0 0.38rem;
         color: #1f2937;
         font-family: var(--font-sans);
-        font-size: 0.94rem;
+        font-size: 0.93rem;
         line-height: 1.45;
       }
       .reg {
-        font-family: var(--font-sans);
-        font-size: 0.88em;
+        font-family: var(--font-mono);
+        font-size: 0.86em;
         font-weight: 600;
-        letter-spacing: 0.01em;
+      }
+      .win {
+        color: #0f766e;
+        font-weight: 700;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) .win {
+          color: #5eead4;
+        }
+        :root:not([data-theme="light"]) .callout.warm .callout-title {
+          color: #fb923c;
+        }
+        :root:not([data-theme="light"]) .callout.proof .callout-title {
+          color: #5eead4;
+        }
+      }
+      :root[data-theme="dark"] .win {
+        color: #5eead4;
+      }
+      :root[data-theme="dark"] .callout.warm .callout-title {
+        color: #fb923c;
+      }
+      :root[data-theme="dark"] .callout.proof .callout-title {
+        color: #5eead4;
       }
     </style>
     <script>
       window.MathJax = {
         tex: {
-          inlineMath: [["\\(", "\\)"], ["$", "$"]],
-          displayMath: [["\\[", "\\]"], ["$$", "$$"]]
-        },
-        options: { skipHtmlTags: ["script", "noscript", "style", "textarea", "pre", "code"] }
+          inlineMath: [["$", "$"], ["\\(", "\\)"]],
+          displayMath: [["$$", "$$"], ["\\[", "\\]"]]
+        }
       };
     </script>
-    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
   </head>
   <body>
     <a class="skip-link visually-hidden" href="#main-content">Skip to content</a>
-    <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
     <nav class="site-nav" aria-label="Primary">
       <a href="/">Home</a>
       <a href="/papers/">Papers</a>
@@ -447,10 +531,10 @@
     <main class="page" id="main-content">
       <div class="tag-row">
         <span class="tag">Transformers</span>
-        <span class="tag">Process Supervision</span>
         <span class="tag">Mechanistic Interpretability</span>
+        <span class="tag">Exact Constructions</span>
       </div>
-      <h1 class="page-title tight">Hand-Coded Process and Outcome Programs in One Transformer</h1>
+      <h1 class="page-title tight">Two Exact Programs in One Transformer: Step-by-Step vs. Direct-Answer Counting</h1>
 
       <div class="byline">
         <picture>
@@ -459,16 +543,16 @@
         </picture>
         <div class="byline-info">
           <p class="byline-name">By <span class="authors">Aayushman</span></p>
-          <p class="byline-sub">October 1, 2026 &middot; IIT Madras &middot; Interactive note &middot; 14 min read</p>
+          <p class="byline-sub">October 1, 2026 &middot; 16 min read</p>
         </div>
         <div class="share-row">
-          <a class="share-btn" target="_blank" rel="noopener" aria-label="Share on X" title="Share on X" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Faayushmanda.github.io%2Fresearch_blog%2Fhandcoded-programs-slides.html&amp;text=Hand-Coded%20Process%20and%20Outcome%20Programs%20in%20One%20Transformer">
+          <a class="share-btn" target="_blank" rel="noopener" aria-label="Share on X" title="Share on X" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Faayushmanda.github.io%2Fresearch_blog%2Fhandcoded-programs-slides.html&amp;text=Two%20Exact%20Programs%20in%20One%20Transformer%3A%20Step-by-Step%20vs.%20Direct-Answer%20Counting">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
           </a>
-          <a class="share-btn" target="_blank" rel="noopener" aria-label="Share on Bluesky" title="Share on Bluesky" href="https://bsky.app/intent/compose?text=Hand-Coded%20Process%20and%20Outcome%20Programs%20in%20One%20Transformer%20-%20https%3A%2F%2Faayushmanda.github.io%2Fresearch_blog%2Fhandcoded-programs-slides.html">
+          <a class="share-btn" target="_blank" rel="noopener" aria-label="Share on Bluesky" title="Share on Bluesky" href="https://bsky.app/intent/compose?text=Two%20Exact%20Programs%20in%20One%20Transformer%3A%20Step-by-Step%20vs.%20Direct-Answer%20Counting%20-%20https%3A%2F%2Faayushmanda.github.io%2Fresearch_blog%2Fhandcoded-programs-slides.html">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8c-1.5-3-5-5.5-7-4.5-1 3 .5 7 3 8.5-2.5 0-5 1-5 3s2.5 3.5 5 2.5c1-1 2.5-3 4-6 1.5 3 3 5 4 6 2.5 1 5-.5 5-2.5s-2.5-3-5-3c2.5-1.5 4-5.5 3-8.5-2-1-5.5 1.5-7 4.5Z"/></svg>
           </a>
-          <a class="share-btn" target="_blank" rel="noopener" aria-label="Share on Reddit" title="Share on Reddit" href="https://www.reddit.com/submit?url=https%3A%2F%2Faayushmanda.github.io%2Fresearch_blog%2Fhandcoded-programs-slides.html&amp;title=Hand-Coded%20Process%20and%20Outcome%20Programs%20in%20One%20Transformer">
+          <a class="share-btn" target="_blank" rel="noopener" aria-label="Share on Reddit" title="Share on Reddit" href="https://www.reddit.com/submit?url=https%3A%2F%2Faayushmanda.github.io%2Fresearch_blog%2Fhandcoded-programs-slides.html&amp;title=Two%20Exact%20Programs%20in%20One%20Transformer%3A%20Step-by-Step%20vs.%20Direct-Answer%20Counting">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
           </a>
         </div>
@@ -476,405 +560,562 @@
 
       <article class="content">
         <p class="lead">
-          When we train a small two-block Transformer on modular letter counting, <strong>process supervision</strong> (training the model to write every intermediate state $s_1, \dots, s_n$ before the final answer) reliably learns the task, whereas <strong>outcome supervision</strong> (training it to write only the final answer $s_n$) stays stuck at chance. Could that failure simply be expressive&mdash;that a two-block network without intermediate tokens cannot represent the outcome solution?
+          A single normalization-free two-layer causal Transformer can solve modular letter counting in two fundamentally different ways: an <strong>iterative step-by-step executor</strong> ($\theta^\star_{\mathrm{step}}$) that maintains a running state one token at a time using a constant-size transition MLP, and a <strong>direct-answer executor</strong> ($\theta^\star_{\mathrm{out}}$) that aggregates all $n$ matches in parallel and computes the modular sum in one shot using $3m(n+1)$ gated ReLU hat splines. Both programs live in the <em>exact same</em> parameter space, share identical embeddings and Layer 1 weights, and achieve 100% exact autoregressive decoding at finite softmax temperature with a certified uniform logit margin above $19$.
         </p>
 
         <p>
-          To rule out expressivity, we write the exact weights of <em>both</em> solutions by hand into the exact same two-block causal Transformer. Both programs use the same parameter tensors with the exact same shapes; only the numerical values in Block 1 and four readout entries differ. Every diagram, activation table, and matrix product on this page is computed live in your browser by running those exact weights on the running example ($s_0 = 1,\ q = \mathtt{a},\ \text{word} = \mathtt{b\,a\,d\,a}$, modulus $m = 2$).
+          This post builds both constructions from first principles so that every weight matrix is transparent and every number is reproducible. Every interactive figure runs the exact two-layer forward pass live in your browser (at $n = 4, |\Sigma| = 4, m = 2$), and <a href="#sec-reproduce">Section 9</a> gives a self-contained PyTorch script that reproduces both executors at any horizon—from $n = 4$ up to $n = 1{,}000$.
         </p>
 
-        <nav class="toc" aria-label="Table of contents">
-          <p class="toc-label">Contents</p>
+        <details class="toc-box" open>
+          <summary>Contents</summary>
           <ol>
-            <li><a href="#sec-task">The Task &amp; Sequence Encoding</a></li>
-            <li><a href="#sec-toolkit">Three Linear-Algebra Primitives</a></li>
-            <li><a href="#sec-network">Network &amp; Residual Slot Encoding</a></li>
-            <li><a href="#sec-block0">Block 0: Finding the Marks</a></li>
-            <li><a href="#sec-process">Block 1 (Process): One Step at a Time</a></li>
-            <li><a href="#sec-outcome">Block 1 (Outcome): Everything at Once</a></li>
-            <li><a href="#sec-inference">Readout, Inference &amp; Attention Maps</a></li>
-            <li><a href="#sec-matrices">Matrix-by-Matrix Walkthroughs</a></li>
-            <li><a href="#sec-playground">Interactive Playground &amp; Summary</a></li>
+            <li><a href="#sec-task">Problem Setup &amp; Sequence Encoding</a></li>
+            <li><a href="#sec-arch">Shared Two-Layer Architecture &amp; 10-Slot Residual Map</a></li>
+            <li><a href="#sec-routing">Position-Routing Primitive &amp; Shared Layer 1</a></li>
+            <li><a href="#sec-step">Layer 2 of the Step-by-Step Executor ($\theta^\star_{\mathrm{step}}$)</a></li>
+            <li><a href="#sec-outcome">Layer 2 of the Direct-Answer Executor ($\theta^\star_{\mathrm{out}}$)</a></li>
+            <li><a href="#sec-margin">Finite-Temperature Exactness &amp; Uniform Margin $&gt; 19$</a></li>
+            <li><a href="#sec-decoding">Autoregressive Decoding &amp; Matrix-by-Matrix Walkthrough</a></li>
+            <li><a href="#sec-playground">Live Interactive Playground &amp; Comparison</a></li>
+            <li><a href="#sec-reproduce">Reproduce It Yourself (Standalone PyTorch Code)</a></li>
           </ol>
-        </nav>
+        </details>
 
-        <h2 id="sec-task">1. The Task and the Sequence Encoding</h2>
-
-        <p>
-          Each prompt consists of an initial state $s_0 \in \{0, \dots, m-1\}$, a query letter $q$ from an alphabet of size $A$, and a word $w_1 \dots w_n$ of length $n$. After reading letter $w_t$, the state increments by $1$ modulo $m$ if $w_t$ matches $q$:
-        </p>
-        <p class="math">
-          \[
-            s_t = (s_{t-1} + b_t) \bmod m, \qquad b_t = \mathbf{1}[w_t = q].
-          \]
-        </p>
-        <p>
-          We call $b_t \in \{0, 1\}$ the <strong>mark</strong> of letter $t$, and $c = \sum_{t=1}^n b_t$ the total number of marks in the word.
-        </p>
-
-        <div class="idea">
-          <span class="tag-ex">Running Example</span>
-          With alphabet $A = 4$ ($\mathtt{a,b,c,d}$), horizon $n = 4$, modulus $m = 2$, start state $s_0 = 1$, query $q = \mathtt{a}$, and word $\mathtt{b\,a\,d\,a}$, the marks are $0, 1, 0, 1$, the states are $1, 0, 0, 1$, and the final answer is $s_4 = 1$.
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <caption><strong>Table 1.</strong> Gold trace on the running example ($s_0 = 1,\ q = \mathtt{a},\ w = \mathtt{b\,a\,d\,a},\ m = 2$).</caption>
-            <thead>
-              <tr><th scope="col">Step $t$</th><th scope="col" class="num">0</th><th scope="col" class="num">1</th><th scope="col" class="num">2</th><th scope="col" class="num">3</th><th scope="col" class="num">4</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>Letter $w_t$</td><td class="num">&mdash;</td><td class="num"><code>b</code></td><td class="num"><code>a</code></td><td class="num"><code>d</code></td><td class="num"><code>a</code></td></tr>
-              <tr><td>Mark $b_t = \mathbf{1}[w_t = \mathtt{a}]$</td><td class="num">&mdash;</td><td class="num">0</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr>
-              <tr><td>State $s_t = (s_{t-1} + b_t) \bmod 2$</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num win">1</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3>Vocabulary and Position Indexing</h3>
-        <p>
-          To represent prompts, intermediate states, and answers as a single token sequence, we use a vocabulary of $|\mathcal{V}| = A + m + 3$ distinct tokens:
-        </p>
-        <ul>
-          <li><strong>Letter tokens ($0, \dots, A-1$):</strong> represent the alphabet letters ($\mathtt{a, b, c, d}$).</li>
-          <li><strong>State-value tokens ($A, \dots, A + m - 1$):</strong> represent state integers $v \in \{0, \dots, m-1\}$ as separate token IDs $A + v$, so a state digit $0$ or $1$ is never confused with a letter token.</li>
-          <li><strong>Delimiters ($A+m,\ A+m+1,\ A+m+2$):</strong> $\textsc{sep}$ (end of prompt), $\mathtt{:}$ (before the final answer), and $\textsc{eos}$ (end of sequence).</li>
-        </ul>
+        <!-- ============================================================ -->
+        <h2 id="sec-task">1. Problem Setup &amp; Sequence Encoding</h2>
 
         <p>
-          Positions are <strong>0-indexed</strong> ($0, 1, \dots, P-1$), where $P = 2n + 6$ ($P = 14$ for $n = 4$) is the length of the process sequence. Both models allocate the same position capacity $P = 2n + 6$ so that every parameter matrix has the exact same dimensions in both programs:
-        </p>
-        <ul>
-          <li><strong>Shared prompt (positions $0 \dots n+2$):</strong> $s_0$ at position $0$, query $q$ at position $1$, letters $w_1 \dots w_n$ at positions $2 \dots n+1$ (so $w_t$ sits at position $1+t$), and $\textsc{sep}$ at position $n+2$.</li>
-          <li><strong>Process continuation (positions $n+3 \dots 2n+5$):</strong> intermediate states $s_1 \dots s_n$ at positions $n+3 \dots 2n+2$, followed by $\mathtt{:}$, $s_n$, and $\textsc{eos}$ at positions $2n+3, 2n+4, 2n+5$.</li>
-          <li><strong>Outcome continuation (positions $n+3 \dots n+5$):</strong> skips the intermediate states and writes $\mathtt{:}$, $s_n$, and $\textsc{eos}$ directly at positions $n+3, n+4, n+5$.</li>
-        </ul>
-
-        <div class="hc-wide">
-          <div class="hc-card">
-            <p class="hc-card-label">Figure 1 &middot; Sequence Layout (0-indexed positions above each token)</p>
-            <div class="fig" data-hc="fig1"></div>
-          </div>
-        </div>
-
-        <p>
-          One structural consequence drives the entire construction below. In causal next-token prediction, <strong>position $i$ predicts token $i+1$</strong>. In the process row, the position that predicts $s_t$ is position $n+1+t$ (position $6$ holding $\textsc{sep}$ predicts $s_1$; position $6+t-1$ holding $s_{t-1}$ predicts $s_t$). Thus, the process model <em>always sees its previous state $s_{t-1}$ on the page</em>, whereas the outcome model never sees any intermediate state and must compute $s_n = (s_0 + \sum_{t=1}^n b_t) \bmod m$ in a single shot at the colon (position $n+3 = 7$).
-        </p>
-
-        <h2 id="sec-toolkit">2. Three Linear-Algebra Primitives</h2>
-
-        <p>
-          Writing Transformer weights by hand is like writing a small assembly program. Every weight matrix in both constructions is built from just three elementary facts:
-        </p>
-
-        <ol>
-          <li>
-            <strong>One-hot vectors test equality via dot products.</strong>
-            Representing item $i$ by the basis vector $e_i$ (a $1$ at coordinate $i$ and $0$ elsewhere) turns equality testing into an inner product: $e_i \cdot e_j = \mathbf{1}[i = j]$.
-          </li>
-          <li>
-            <strong>Two-input ReLU units form exact binary AND gates.</strong>
-            With $\operatorname{ReLU}(x) = \max(0, x)$, for binary inputs $x, y \in \{0, 1\}$,
-            \[
-              2\,\operatorname{ReLU}(x + y - 1.5) =
-              \begin{cases}
-                2 \cdot 0.5 = 1 & \text{if } x = 1 \text{ and } y = 1, \\
-                0 & \text{otherwise (since } x + y - 1.5 \le -0.5\text{)}.
-              \end{cases}
-            \]
-            Replacing $+y$ with $-y$ and shifting the threshold to $-0.5$ gives $2\,\operatorname{ReLU}(x - y - 0.5) = \mathbf{1}[x = 1 \wedge y = 0]$.
-          </li>
-          <li>
-            <strong>Softmax with a large routing gap $\beta_n$ acts as a pointer or uniform average.</strong>
-            With score gap $\beta_n = \max\{16,\, 3\log(8(n+3))\} = 16$, softmax concentrates almost all weight on the maximum-scoring entry, or splits it equally across tied winners:
-            \[
-              \operatorname{softmax}(16, 0, 0, 0) \approx (1 - 3\cdot 10^{-7},\ 10^{-7},\ 10^{-7},\ 10^{-7}), \qquad
-              \operatorname{softmax}(16, 16, 0, 0) \approx (\tfrac{1}{2}, \tfrac{1}{2}, 0, 0).
-            \]
-            Because softmax weights must sum to $1$, a position that has nothing to read in a given head is routed to a <strong>fallback position</strong> whose source slot is guaranteed to be zero, so copying from it adds $0$.
-          </li>
-        </ol>
-
-        <h2 id="sec-network">3. The Network Architecture &amp; Residual Slot Encoding</h2>
-
-        <p>
-          The architecture is a two-block causal Transformer ($L = 2$ blocks, $H = 3$ heads per block, head dimension $P$, ReLU MLP of width $F$, no LayerNorm). Given a sequence of $T$ token IDs, the state of the network is a $T \times W$ matrix $X$ whose $i$-th row is the residual vector of position $i$:
+          Fix an alphabet $\Sigma = \{0, \dots, A-1\}$ of size $A = |\Sigma| \ge 2$, a word length $n \ge 1$, and a modulus $m \ge 2$ (parity corresponds to $m = 2$). Each instance specifies a starting state $s_0 \in \{0, \dots, m-1\}$, a query letter $w^\star \in \Sigma$, and a context word $(w_1, \dots, w_n) \in \Sigma^n$. Define the match indicator at each position $t \in \{1, \dots, n\}$ and the running modular count:
         </p>
 
         <div class="eq-block">
-          <div class="eq-row"><span>\(X = E_{\mathrm{tok}}[\mathrm{ids}] + E_{\mathrm{pos}}[0{:}T]\)</span><span class="shape">Input: token embedding + position one-hot</span></div>
-          <div class="eq-row"><span>\(S_h = \bigl(X W_h^{Q\top}\bigr)\bigl(X W_h^{K\top}\bigr)^{\!\top} / \sqrt{P}\)</span><span class="shape">Causal routing scores for head \(h \in \{0,1,2\}\)</span></div>
-          <div class="eq-row"><span>\(X \mathrel{+}= \sum_{h=0}^{2} \operatorname{softmax}(S_h)\, X W_h^{V\top}\)</span><span class="shape">Attention: load slots from earlier positions</span></div>
-          <div class="eq-row"><span>\(X \mathrel{+}= \operatorname{ReLU}\bigl(X W_{\mathrm{in}}^{\top} + b\bigr)\, W_{\mathrm{out}}^{\top}\)</span><span class="shape">MLP: compute new slots within each position</span></div>
-          <div class="eq-row"><span>\(\mathrm{logits} = X R^{\top}\)</span><span class="shape">Readout: score next token in \(\mathbb{R}^{|\mathcal{V}|}\)</span></div>
+          <div class="eq-row">
+            <span>$$b_t := \mathbf{1}[w_t = w^\star], \qquad s_t := (s_{t-1} + b_t) \bmod m \quad (t = 1, \dots, n), \qquad c := \sum_{t=1}^n b_t.$$</span>
+          </div>
         </div>
 
-        <div class="table-wrap">
-          <table>
-            <caption><strong>Table 2.</strong> Architectural symbols, dimensions on the running example ($n = 4$), and default training sizes ($n = 12$).</caption>
-            <thead>
-              <tr><th scope="col">Symbol / Matrix</th><th scope="col">Meaning / Shape</th><th scope="col" class="num">Example ($n=4$)</th><th scope="col" class="num">Default ($n=12$)</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>$A,\ n,\ m$</td><td>Alphabet size, word length, modulus</td><td class="num">4, 4, 2</td><td class="num">4, 12, 2</td></tr>
-              <tr><td>$|\mathcal{V}| = A + m + 3$</td><td>Vocabulary size (letters, states, $\textsc{sep}$, $\mathtt{:}$, $\textsc{eos}$)</td><td class="num">9</td><td class="num">9</td></tr>
-              <tr><td>$P = 2n + 6$</td><td>Maximum sequence positions &amp; head dimension</td><td class="num">14</td><td class="num">30</td></tr>
-              <tr><td>$W = 2A + 4m + P + 3$</td><td>Residual stream width ($2A + 4m + 2n + 9$)</td><td class="num">33</td><td class="num">49</td></tr>
-              <tr><td>$F = \max\{A, 3m(n{+}1), 2n{+}1\}$</td><td>Hidden ReLU units per MLP block</td><td class="num">30</td><td class="num">78</td></tr>
-              <tr><td>$E_{\mathrm{tok}}, R \in \mathbb{R}^{|\mathcal{V}| \times W}$</td><td>Token embedding and readout matrices</td><td class="num">$9 \times 33$</td><td class="num">$9 \times 49$</td></tr>
-              <tr><td>$E_{\mathrm{pos}} \in \mathbb{R}^{P \times W}$</td><td>Position embedding matrix</td><td class="num">$14 \times 33$</td><td class="num">$30 \times 49$</td></tr>
-              <tr><td>$W_h^Q, W_h^K \in \mathbb{R}^{P \times W},\ W_h^V \in \mathbb{R}^{W \times W}$</td><td>Per-head query, key, and value projections</td><td class="num">$14{\times}33,\ 33{\times}33$</td><td class="num">$30{\times}49,\ 49{\times}49$</td></tr>
-              <tr><td>$W_{\mathrm{in}}, W_{\mathrm{out}}^{\top} \in \mathbb{R}^{F \times W}$</td><td>MLP input and transposed output matrices</td><td class="num">$30 \times 33$</td><td class="num">$78 \times 49$</td></tr>
-              <tr><td>Total parameters</td><td>All tensors across 2 blocks + embeddings</td><td class="num win">17,154</td><td class="num win">45,702</td></tr>
-            </tbody>
-          </table>
+        <p>
+          The vocabulary $\mathcal{V}$ has size $|\mathcal{V}| = A + m + 3$: letter tokens $0, \dots, A-1$; state-value tokens $A, \dots, A+m-1$; and three control delimiters $\textsc{sep} = A + m$, $\mathtt{:} = A + m + 1$, and $\textsc{eos} = A + m + 2$. Both programs read the exact same $(n + 3)$-token prompt
+        </p>
+
+        <div class="eq-block">
+          <div class="eq-row">
+            <span>$$\text{Prompt (positions } 0 \dots n+2\text{):} \qquad \underbrace{s_0}_{0}\;\; \underbrace{w^\star}_{1}\;\; \underbrace{w_1}_{2}\;\cdots\;\underbrace{w_n}_{n+1}\;\; \underbrace{\textsc{sep}}_{n+2}$$</span>
+          </div>
+          <div class="eq-row">
+            <span>$$\text{Step continuation } (\theta^\star_{\mathrm{step}}): \qquad \underbrace{s_1}_{n+3}\;\cdots\;\underbrace{s_n}_{2n+2}\;\; \underbrace{\mathtt{:}}_{2n+3}\;\; \underbrace{s_n}_{2n+4}\;\; \underbrace{\textsc{eos}}_{2n+5}$$</span>
+            <span class="shape">length $2n + 6$</span>
+          </div>
+          <div class="eq-row">
+            <span>$$\text{Direct continuation } (\theta^\star_{\mathrm{out}}): \qquad \underbrace{\mathtt{:}}_{n+3}\;\; \underbrace{s_n}_{n+4}\;\; \underbrace{\textsc{eos}}_{n+5}$$</span>
+            <span class="shape">length $n + 6$</span>
+          </div>
         </div>
 
-        <h3>Splitting the Residual Stream into Disjoint Named Slots</h3>
+        <div class="callout">
+          <p>
+            <span class="callout-title">Causal Shift Convention</span>
+            Because next-token prediction shifts targets left by one index, <strong>position $i$ predicts token $i + 1$</strong>. In $\theta^\star_{\mathrm{step}}$, state $s_t$ is predicted at position $i_t := n + 1 + t$ (so $i_1 = n + 2$ holds $\textsc{sep}$, while $i_t$ for $t \ge 2$ holds $s_{t-1}$), delimiter $\mathtt{:}$ is predicted at $2n + 2$, the final answer $s_n$ is predicted at $2n + 3$, and $\textsc{eos}$ at $2n + 4$. In $\theta^\star_{\mathrm{out}}$, delimiter $\mathtt{:}$ is predicted at $n + 2$, the final answer $s_n$ is predicted at $n + 3$, and $\textsc{eos}$ at $n + 4$.
+          </p>
+        </div>
+
+        <div class="hc-wide">
+          <div class="hc-card">
+            <p class="hc-card-label">Figure 1 &middot; Dual-Program Blueprint Inside One Shared Two-Layer Transformer</p>
+            <svg viewBox="0 0 880 415" role="img" aria-label="Architecture diagram showing shared embeddings and Layer 1 branching into Layer 2 of the step executor versus Layer 2 of the direct-answer executor, then converging into the shared readout." font-family="Optima, Candara, 'URW Classico', 'Source Sans 3', sans-serif">
+              <defs>
+                <marker id="bp-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M0,0 L10,5 L0,10 z" fill="#1d5fd6"/>
+                </marker>
+                <marker id="bp-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M0,0 L10,5 L0,10 z" fill="#d95f02"/>
+                </marker>
+                <marker id="bp-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+                </marker>
+              </defs>
+
+              <!-- Shared Input + Layer 1 Trunk -->
+              <rect x="210" y="12" width="460" height="44" rx="7" fill="#f5f7fb" stroke="#94a3b8" stroke-width="1.4"/>
+              <text x="440" y="31" text-anchor="middle" font-size="13.5" font-weight="700" fill="#111318">Shared Embeddings: hᵢ⁽⁰⁾ = E_tok[xᵢ] + E_pos[i]</text>
+              <text x="440" y="48" text-anchor="middle" font-size="11.5" fill="#4b5563">Writes orthogonal one-hots into slots tok (A), val (m), and pos (dₖ = 2n + 6)</text>
+
+              <line x1="440" y1="56" x2="440" y2="76" stroke="#475569" stroke-width="1.8" marker-end="url(#bp-slate)"/>
+
+              <rect x="150" y="80" width="580" height="72" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+              <text x="440" y="100" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f766e">Shared Layer 1 — Identical Weights in θ*_step and θ*_out (0 Parameters Differ)</text>
+              <text x="440" y="120" text-anchor="middle" font-size="12" fill="#111318">Head 1: context letters i ∈ {2..n+1} attend to pos 1 (w*) and copy tok → qry  (Heads 2, 3 = 0)</text>
+              <text x="440" y="139" text-anchor="middle" font-size="12" fill="#111318">MLP (|Σ| ReLU AND-gates): b̂ₜ = ∑ₐ 2·ReLU(tokₐ + qryₐ − 1.5) = 1[wₜ = w*] → match</text>
+
+              <!-- Fork arrows -->
+              <path d="M310,152 L310,170 L225,170 L225,188" fill="none" stroke="#1d5fd6" stroke-width="2" marker-end="url(#bp-blue)"/>
+              <path d="M570,152 L570,170 L655,170 L655,188" fill="none" stroke="#d95f02" stroke-width="2" marker-end="url(#bp-orange)"/>
+
+              <!-- Left Branch: Step Executor -->
+              <rect x="24" y="192" width="402" height="132" rx="8" fill="#ebf2ff" stroke="#1d5fd6" stroke-width="1.6"/>
+              <text x="225" y="213" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1d5fd6">Layer 2 of θ*_step (Step-by-Step Executor)</text>
+              <text x="40" y="234" font-size="11.8" fill="#111318">• Head 1: prev ← sₜ₋₁ (pos 0 at t=1; self at t ≥ 2)</text>
+              <text x="40" y="253" font-size="11.8" fill="#111318">• Head 2: cur ← b̂ₜ from pos 1+t (constant lookback n)</text>
+              <text x="40" y="272" font-size="11.8" fill="#111318">• Head 3: at ‘:’ (pos 2n+3), copy sₙ from pos 2n+2 → out</text>
+              <rect x="40" y="283" width="370" height="30" rx="5" fill="#ffffff" stroke="#93c5fd" stroke-width="1.2"/>
+              <text x="225" y="302" text-anchor="middle" font-size="11.8" font-weight="700" fill="#1d5fd6">MLP: 2m units (constant in n!) → (sₜ₋₁ + bₜ) mod m → out</text>
+
+              <!-- Right Branch: Direct-Answer Executor -->
+              <rect x="454" y="192" width="402" height="132" rx="8" fill="#fff7ed" stroke="#d95f02" stroke-width="1.6"/>
+              <text x="655" y="213" text-anchor="middle" font-size="13.5" font-weight="700" fill="#d95f02">Layer 2 of θ*_out (Direct-Answer Executor)</text>
+              <text x="470" y="234" font-size="11.8" fill="#111318">• Head 1: at ‘:’ (pos n+3), uniform 1/n over {2..n+1}, V × n → sum = c</text>
+              <text x="470" y="253" font-size="11.8" fill="#111318">• Head 2: at ‘:’ (pos n+3), copy s₀ from pos 0 → init</text>
+              <text x="470" y="272" font-size="11.8" fill="#111318">• Head 3: unused (W_V = 0)</text>
+              <rect x="470" y="283" width="370" height="30" rx="5" fill="#ffffff" stroke="#fdba74" stroke-width="1.2"/>
+              <text x="655" y="302" text-anchor="middle" font-size="11.8" font-weight="700" fill="#d95f02">MLP: 3m(n+1) gated 3-ReLU hat splines → (s₀ + c) mod m → out</text>
+
+              <!-- Reconverge to Shared Readout -->
+              <path d="M225,324 L225,342 L370,342 L370,356" fill="none" stroke="#1d5fd6" stroke-width="2" marker-end="url(#bp-blue)"/>
+              <path d="M655,324 L655,342 L510,342 L510,356" fill="none" stroke="#d95f02" stroke-width="2" marker-end="url(#bp-orange)"/>
+
+              <rect x="150" y="360" width="580" height="44" rx="7" fill="#f5f7fb" stroke="#111318" stroke-width="1.4"/>
+              <text x="440" y="379" text-anchor="middle" font-size="13" font-weight="700" fill="#111318">Linear Readout V: logits = 20·out (values) + 20·pos (delimiters ‘:’ and EOS)</text>
+              <text x="440" y="396" text-anchor="middle" font-size="11.5" fill="#0f766e" font-weight="700">Certified uniform logit margin &gt; 19 at every supervised position → 100% exact greedy decoding</text>
+            </svg>
+            <p class="hc-caption">
+              Both parameter vectors live in the exact same $(L=2, H=3)$ Transformer with width $d_{\mathrm{model}} = 2A + 4m + d_k + 3$ and MLP hidden width $d_{\mathrm{mlp}} = \max(A, 3m(n+1), 2n+1)$. Only Layer 2 and the two delimiter-position entries of $V$ differ between $\theta^\star_{\mathrm{step}}$ and $\theta^\star_{\mathrm{out}}$.
+            </p>
+          </div>
+        </div>
 
         <p>
-          Think of the residual vector $x_i \in \mathbb{R}^W$ at position $i$ as a collection of named registers called <strong>slots</strong>, each occupying a fixed slice of coordinates. Attention is the only mechanism that <em>loads</em> a slot from another position ($W_V$ maps a source slot to a destination slot); the MLP <em>computes</em> new slots from slots already present at the same position.
-        </p>
-
-        <p>
-          Crucially, the input embeddings populate three disjoint slots:
-        </p>
-        <ul>
-          <li>A <strong>letter token</strong> ($a < A$) writes $e_a$ into <span class="reg">TL</span> and leaves <span class="reg">TV</span> all zero.</li>
-          <li>A <strong>state-value token</strong> ($A + v$) writes $e_v$ into <span class="reg">TV</span> and leaves <span class="reg">TL</span> all zero.</li>
-          <li>The <strong>delimiter tokens</strong> ($\textsc{sep}$, $\mathtt{:}$, $\textsc{eos}$) write <strong>zeros to both</strong> <span class="reg">TL</span> and <span class="reg">TV</span>.</li>
-          <li>Every position $i \in \{0, \dots, P-1\}$ writes its one-hot index $e_i$ into <span class="reg">POS</span> via $E_{\mathrm{pos}}$.</li>
-        </ul>
-
-        <p>
-          Every remaining slot starts at zero and is written by a single attention head or MLP sub-layer. Because letter tokens have zero <span class="reg">TV</span> and state tokens have zero <span class="reg">TL</span>, any head that copies <span class="reg">TL</span> can safely use position $0$ (which holds $s_0$, a state token) as its fallback, and any head that copies <span class="reg">TV</span> can safely use position $1$ (which holds $q$, a letter token) as its fallback.
+          The live figure below shows both sequences side by side for our running browser example ($A = 4, n = 4, m = 2$, initially $s_0 = 1, w^\star = \mathtt{a}, w = \mathtt{bada}$, which has two matches so $s_4 = (1 + 2) \bmod 2 = 1$). Notice how every interactive figure on this page updates automatically whenever you edit the prompt in the controls below or in <a href="#sec-playground">Section 8</a>.
         </p>
 
         <div class="hc-wide">
           <div class="hc-card">
-            <p class="hc-card-label">Figure 2 &middot; The 10 Disjoint Slots of a Residual Vector $x_i \in \mathbb{R}^{33}$ (Click any slot to inspect)</p>
-            <div class="fig" data-hc="slots"></div>
+            <p class="hc-card-label">Figure 2 &middot; Live Sequence Tapes for Step-by-Step vs. Direct-Answer Execution</p>
+            <div data-hc="fig1"></div>
+          </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <h2 id="sec-arch">2. Shared Two-Layer Architecture &amp; 10-Slot Residual Map</h2>
+
+        <p>
+          We use a <strong>normalization-free</strong> two-layer causal Transformer ($L = 2$ blocks, $H = 3$ heads per block, ReLU MLPs, no LayerNorm). Given a token sequence $x_0, \dots, x_{T-1} \in \mathcal{V}$ of length $T \le P := 2n + 6$, the initial residual state is $h_i^{(0)} = E_{\mathrm{tok}}[x_i] + E_{\mathrm{pos}}[i] \in \mathbb{R}^{d_{\mathrm{model}}}$. Each layer $\ell \in \{1, 2\}$ applies multi-head causal self-attention followed by a two-layer ReLU MLP:
+        </p>
+
+        <div class="eq-block">
+          <div class="eq-row">
+            <span>$$a_i^{(\ell,h)} = \sum_{j=0}^{i} \operatorname{softmax}_{j \le i}\!\left(\frac{1}{\sqrt{d_k}} \bigl(W_Q^{(\ell,h)} h_i^{(\ell-1)}\bigr)^\top W_K^{(\ell,h)} h_j^{(\ell-1)}\right) W_V^{(\ell,h)} h_j^{(\ell-1)}$$</span>
+            <span class="shape">h ∈ {1, 2, 3}</span>
+          </div>
+          <div class="eq-row">
+            <span>$$\tilde{h}_i^{(\ell)} = h_i^{(\ell-1)} + \sum_{h=1}^{3} a_i^{(\ell,h)}, \qquad h_i^{(\ell)} = \tilde{h}_i^{(\ell)} + W_{\mathrm{down}}^{(\ell)} \operatorname{ReLU}\!\bigl(W_{\mathrm{up}}^{(\ell)} \tilde{h}_i^{(\ell)} + b_{\mathrm{up}}^{(\ell)}\bigr)$$</span>
+            <span class="shape">ℓ ∈ {1, 2}</span>
+          </div>
+          <div class="eq-row">
+            <span>$$\mathrm{logits}_i = V h_i^{(2)} \in \mathbb{R}^{|\mathcal{V}|}$$</span>
+            <span class="shape">linear readout</span>
+          </div>
+        </div>
+
+        <p>
+          Why omit LayerNorm? Without normalization, coordinates stay additive and orthogonal: a sublayer can write a clean indicator into its own dedicated slice of $h_i$ without rescaling or coupling the slices written by earlier layers. That makes the entire network behave like a register machine whose memory is the direct sum of <strong>ten disjoint coordinate slots</strong>.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <caption><strong>Table 1.</strong> Shared architecture dimensions for general $(A, n, m)$, for the live browser instance $(4, 4, 2)$, for a standard $(4, 12, 2)$ benchmark, and at horizon $n = 1{,}000$.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Quantity</th>
+                <th scope="col">General formula</th>
+                <th scope="col">$n=4, m=2$</th>
+                <th scope="col">$n=12, m=2$</th>
+                <th scope="col">$n=1{,}000, m=2$</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Vocabulary $|\mathcal{V}|$</td><td>$A + m + 3$</td><td>$9$</td><td>$9$</td><td>$9$</td></tr>
+              <tr><td>Max length / head dim $d_k = P$</td><td>$2n + 6$</td><td>$14$</td><td>$30$</td><td>$2{,}006$</td></tr>
+              <tr><td>Residual width $d_{\mathrm{model}}$</td><td>$2A + 4m + d_k + 3$</td><td>$33$</td><td>$49$</td><td>$2{,}025$</td></tr>
+              <tr><td>MLP width $d_{\mathrm{mlp}}$</td><td>$\max(A, 3m(n+1), 2n+1)$</td><td>$30$</td><td>$78$</td><td>$6{,}006$</td></tr>
+              <tr><td>Inverse temperature $B$</td><td>$\max(16,\; 3\log(8(n+3)))$</td><td>$16.00$</td><td>$16.00$</td><td>$26.97$</td></tr>
+              <tr><td>Per-head leakage $\delta = (d_k-1)e^{-B}$</td><td>$&lt; \frac{1}{256(n+3)^2}$</td><td>$1.46\times 10^{-6}$</td><td>$3.26\times 10^{-6}$</td><td>$3.90\times 10^{-9}$</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          Every residual vector $h_i \in \mathbb{R}^{d_{\mathrm{model}}}$ is partitioned into ten orthogonal slots (matching <code>ResidualSlots</code> in the PyTorch code):
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <caption><strong>Table 2.</strong> The 10 disjoint residual slots. Each slot is written by at most one stage per program, so no two operations ever overwrite each other.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Slot (Paper / Code)</th>
+                <th scope="col">Dim</th>
+                <th scope="col">Meaning</th>
+                <th scope="col">Written by</th>
+                <th scope="col">Read by</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="reg">tok</span> / <code>tok_letter</code></td><td>$A$</td><td>One-hot letter $e_{w}$</td><td>$E_{\mathrm{tok}}$</td><td>Layer 1 Head 1 &amp; MLP</td></tr>
+              <tr><td><span class="reg">val</span> / <code>tok_value</code></td><td>$m$</td><td>One-hot state value $e_v$</td><td>$E_{\mathrm{tok}}$</td><td>$\theta^\star_{\mathrm{step}}$ L2 H1, H3; $\theta^\star_{\mathrm{out}}$ L2 H2</td></tr>
+              <tr><td><span class="reg">pos</span> / <code>pos</code></td><td>$d_k$</td><td>One-hot position $e_i$</td><td>$E_{\mathrm{pos}}$</td><td>All $W_Q, W_K$; readout $V$ for $\mathtt{:}, \textsc{eos}$</td></tr>
+              <tr><td><span class="reg">qry</span> / <code>query</code></td><td>$A$</td><td>Broadcast query $e_{w^\star}$</td><td>Shared Layer 1 Head 1</td><td>Shared Layer 1 MLP</td></tr>
+              <tr><td><span class="reg">match</span> / <code>match</code></td><td>$1$</td><td>Match bit $\hat{b}_t = \mathbf{1}[w_t = w^\star]$</td><td>Shared Layer 1 MLP</td><td>$\theta^\star_{\mathrm{step}}$ L2 H2; $\theta^\star_{\mathrm{out}}$ L2 H1</td></tr>
+              <tr><td><span class="reg">prev</span> / <code>prev</code></td><td>$m$</td><td>Previous state $e_{s_{t-1}}$</td><td>$\theta^\star_{\mathrm{step}}$ Layer 2 Head 1</td><td>$\theta^\star_{\mathrm{step}}$ Layer 2 MLP</td></tr>
+              <tr><td><span class="reg">cur</span> / <code>match_token</code></td><td>$1$</td><td>Routed match bit $\hat{b}_t$</td><td>$\theta^\star_{\mathrm{step}}$ Layer 2 Head 2</td><td>$\theta^\star_{\mathrm{step}}$ Layer 2 MLP</td></tr>
+              <tr><td><span class="reg">sum</span> / <code>count</code></td><td>$1$</td><td>Total matches $c = \sum_{t=1}^n \hat{b}_t$</td><td>$\theta^\star_{\mathrm{out}}$ Layer 2 Head 1</td><td>$\theta^\star_{\mathrm{out}}$ Layer 2 MLP</td></tr>
+              <tr><td><span class="reg">init</span> / <code>s0</code></td><td>$m$</td><td>Initial state $e_{s_0}$</td><td>$\theta^\star_{\mathrm{out}}$ Layer 2 Head 2</td><td>$\theta^\star_{\mathrm{out}}$ Layer 2 MLP</td></tr>
+              <tr><td><span class="reg">out</span> / <code>out</code></td><td>$m$</td><td>Target state $e_{s^\star(i)}$</td><td>Layer 2 MLP (and $\theta^\star_{\mathrm{step}}$ H3)</td><td>Linear readout $V$ (weight $20$)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="hc-wide">
+          <div class="hc-card">
+            <p class="hc-card-label">Figure 3 &middot; Interactive 10-Slot Register Map &amp; Sublayer Write Trace</p>
+            <p class="hc-info">Click any slot in the top strip to inspect its coordinate range, writer, and reader; then step through each sublayer below to watch the residual matrix fill up slot by slot without overwriting earlier slots.</p>
+            <div data-hc="slots"></div>
             <div data-hc="slotinfo"></div>
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <caption><strong>Table 3.</strong> Directory of all 10 residual stream slots, their dimensions, who writes them, and which positions use them.</caption>
-            <thead>
-              <tr><th scope="col">Slot</th><th scope="col">Coordinates ($n=4$)</th><th scope="col">Size</th><th scope="col">Written by</th><th scope="col">Active rows &amp; role</th></tr>
-            </thead>
-            <tbody>
-              <tr><td><span class="reg">TL</span></td><td>$0\text{--}3$</td><td>$A = 4$</td><td>$E_{\mathrm{tok}}$</td><td>Letter tokens ($q$ at row $1$, $w_1\dots w_n$ at rows $2\dots n+1$): one-hot letter $e_a$</td></tr>
-              <tr><td><span class="reg">TV</span></td><td>$4\text{--}5$</td><td>$m = 2$</td><td>$E_{\mathrm{tok}}$</td><td>State tokens ($s_0$ at row $0$, plus $s_1\dots s_n$ in process): one-hot value $e_v$</td></tr>
-              <tr><td><span class="reg">POS</span></td><td>$6\text{--}19$</td><td>$P = 14$</td><td>$E_{\mathrm{pos}} = I_P$</td><td>Every row $i$: position one-hot $e_i$ used by all $W^Q, W^K$ and delimiter readout</td></tr>
-              <tr><td><span class="reg">QRY</span></td><td>$20\text{--}23$</td><td>$A = 4$</td><td>Block 0, Head 0</td><td>Word rows $2\dots n+1$: copy of query embedding $e_q$ from row $1$</td></tr>
-              <tr><td><span class="reg">MATCH</span></td><td>$24$</td><td>$1$</td><td>Block 0, MLP</td><td>Word rows $2\dots n+1$: indicator mark $b_t = \mathbf{1}[w_t = q]$</td></tr>
-              <tr><td><span class="reg">PREV</span></td><td>$25\text{--}26$</td><td>$m = 2$</td><td>Process B1, Head 0</td><td>Process rows $n+2\dots 2n+1$ predicting $s_t$: copy of previous state $e_{s_{t-1}}$</td></tr>
-              <tr><td><span class="reg">MT</span></td><td>$27$</td><td>$1$</td><td>Process B1, Head 1</td><td>Process rows $n+2\dots 2n+1$ predicting $s_t$: copy of step $t$'s mark $b_t$</td></tr>
-              <tr><td><span class="reg">CNT</span></td><td>$28$</td><td>$1$</td><td>Outcome B1, Head 0</td><td>Outcome colon row $n+3$: total mark count $c = \sum_{t=1}^n b_t$</td></tr>
-              <tr><td><span class="reg">S0</span></td><td>$29\text{--}30$</td><td>$m = 2$</td><td>Outcome B1, Head 1</td><td>Outcome colon row $n+3$: copy of start state $e_{s_0}$ from row $0$</td></tr>
-              <tr><td><span class="reg">OUT</span></td><td>$31\text{--}32$</td><td>$m = 2$</td><td>B1 MLP &amp; Proc Head 2</td><td>Rows predicting a state value: one-hot $e_{\text{next value}}$ read by $R$</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3>How the Residual Stream Fills Across Sub-Layers</h3>
-        <p>
-          Step through the five stages below (<span class="reg">Input</span> $\to$ <span class="reg">Block 0 attn</span> $\to$ <span class="reg">Block 0 MLP</span> $\to$ <span class="reg">Block 1 attn</span> $\to$ <span class="reg">Block 1 MLP</span>) and toggle between <strong>process</strong> and <strong>outcome</strong>. Cells outlined in orange are newly written by that sub-layer. Notice that <span class="reg">TV</span> is <em>never</em> written by any attention head or MLP: it comes purely from the input embedding of state tokens that were either in the prompt ($s_0$) or printed by the model in earlier passes and fed back ($s_1 \dots s_n$).
-        </p>
-
-        <div class="hc-wide">
-          <div class="hc-card">
-            <p class="hc-card-label">Figure 3 &middot; Residual Stream $X$ After Each Sub-Layer (Orange outlines = written in current step)</p>
-            <div class="hc-controls" data-hc="fillctl"></div>
-            <div data-hc="fillfig"></div>
-          </div>
-        </div>
-
-        <h2 id="sec-block0">4. Block 0: Finding the Marks (Identical in Both Programs)</h2>
-
-        <p>
-          Before counting can begin, both programs must determine which letters $w_t$ match the query $q$. Because an MLP operates on each position independently, testing $w_t = q$ requires bringing $q$ and $w_t$ into the same residual vector. Block 0 does this in two steps, using <strong>identical weights</strong> in both the process and outcome programs:
-        </p>
-        <ol>
-          <li>
-            <strong>Block 0, Head 0 ($\text{QRY} \leftarrow \text{TL}$):</strong>
-            All heads share the identity key matrix $W^K[d, \text{POS}_d] = 1$, so the key of row $j$ is simply its position one-hot $k_j = e_j$. In Head 0, each letter position $i \in \{2, \dots, n+1\}$ sets $W^Q[1, \text{POS}_i] = C = 16\sqrt{P}$ to attend to position $1$ (which holds $q$), while every other position routes to fallback position $0$ (whose <span class="reg">TL</span> slot is zero). The value matrix sets $W^V[\text{QRY}_a, \text{TL}_a] = 1$ for $a < A$, copying $e_q$ into <span class="reg">QRY</span> at every letter position. Heads 1 and 2 of Block 0 are zero.
-          </li>
-          <li>
-            <strong>Block 0, MLP ($\text{MATCH} \leftarrow \mathbf{1}[\text{TL} = \text{QRY}]$):</strong>
-            Each letter position $1+t$ now holds $e_{w_t}$ in <span class="reg">TL</span> and $e_q$ in <span class="reg">QRY</span>. The MLP uses $A = 4$ ReLU AND-gates&mdash;one per letter $a \in \{\mathtt{a,b,c,d}\}$:
-            \[
-              \text{MATCH} \mathrel{+}= \sum_{a=0}^{A-1} 2\,\operatorname{ReLU}\bigl(\text{TL}_a + \text{QRY}_a - 1.5\bigr) = \mathbf{1}[w_t = q] = b_t.
-            \]
-            Gate $a$ reaches pre-activation $+0.5$ (and output $2 \times 0.5 = 1$) if and only if both $\text{TL}_a = 1$ and $\text{QRY}_a = 1$. Every other gate has pre-activation $-0.5$ or $-1.5$ and stays off.
-          </li>
-        </ol>
-
-        <div class="hc-wide">
-          <div class="hc-card">
-            <p class="hc-card-label">Figure 4 &middot; Block 0 on the Running Example: Query Lookup and AND-Gate Marks</p>
-            <div class="fig" data-hc="fig5"></div>
-          </div>
-        </div>
-
-        <h2 id="sec-process">5. Block 1, Process Program: One Step at a Time</h2>
-
-        <p>
-          Counting is a loop: <code>s = (s + mark) mod m</code>. In the process format, the model's earlier outputs $s_1, \dots, s_{t-1}$ are already on the page, so Block 1 only needs to implement the <strong>loop body</strong> at each position $r = n + 1 + t$ (positions $6, 7, 8, 9$ for $t = 1, 2, 3, 4$):
-        </p>
-
-        <ul>
-          <li>
-            <strong>Head 0 ($\text{PREV} \leftarrow s_{t-1}$):</strong>
-            For $t = 1$, predicting position $n+2 = 6$ holds $\textsc{sep}$, so it attends to position $0$ to fetch $s_0$. For $t \ge 2$, predicting position $n+1+t$ already holds token $s_{t-1}$ in its own <span class="reg">TV</span> slot, so it attends to itself ($r \to r$). All other positions fall back to position $1$ ($q$, whose <span class="reg">TV</span> is zero). $W^V$ copies $\text{TV} \to \text{PREV}$.
-          </li>
-          <li>
-            <strong>Head 1 ($\text{MT} \leftarrow b_t$):</strong>
-            Predicting position $n+1+t$ looks $n$ positions back to letter position $1+t$ (which holds $w_t$ and its mark in <span class="reg">MATCH</span>). Fallback is position $0$ (no mark). $W^V$ copies $\text{MATCH} \to \text{MT}$.
-          </li>
-          <li>
-            <strong>Head 2 ($\text{OUT} \leftarrow s_n$ at the colon):</strong>
-            At the colon (position $2n+3 = 11$), the final state $s_n$ has already been written at position $2n+2 = 10$. Head 2 routes $2n+3 \to 2n+2$ and copies $\text{TV} \to \text{OUT}$ directly so the answer is repeated after the colon without further arithmetic.
-          </li>
-          <li>
-            <strong>Block 1 MLP ($2m$ transition gates):</strong>
-            At each predicting position $n+1+t$, <span class="reg">PREV</span> holds $e_{s_{t-1}}$ and <span class="reg">MT</span> holds $b_t \in \{0, 1\}$. Two ReLU gates per state $j \in \{0, \dots, m-1\}$ encode the full transition table:
-            \[
-              \underbrace{2\,\operatorname{ReLU}(\text{PREV}_j - \text{MT} - 0.5)}_{\text{was } j,\ \text{no mark } (b_t = 0)} \to \text{OUT}_j,
-              \qquad
-              \underbrace{2\,\operatorname{ReLU}(\text{PREV}_j + \text{MT} - 1.5)}_{\text{was } j,\ \text{mark } (b_t = 1)} \to \text{OUT}_{(j+1)\bmod m}.
-            \]
-            Because the same $2m$ units run at every step $t$, <strong>the process MLP size does not depend on the word length $n$</strong>.
-          </li>
-        </ul>
-
-        <div class="hc-wide">
-          <div class="hc-card">
-            <p class="hc-card-label">Figure 5 &middot; Process Block 1 Step-by-Step Explorer (Use buttons to step $t = 1 \dots 4$ or generate a new word)</p>
-            <div class="hc-controls" data-hc="ctl6"></div>
-            <div class="fig" data-hc="fig6"></div>
-          </div>
-        </div>
-
-        <h2 id="sec-outcome">6. Block 1, Outcome Program: Everything at Once</h2>
-
-        <p>
-          Without intermediate states on the page, the outcome program must aggregate all $n$ marks and compute $(s_0 + c) \bmod m$ in a single forward pass at the colon (position $n+3 = 7$):
-        </p>
-
-        <ul>
-          <li>
-            <strong>Head 0 ($\text{CNT} \leftarrow c = \sum_{t=1}^n b_t$):</strong>
-            Addition is commutative, so attention can count by averaging. At the colon (position $n+3$), $W^Q$ assigns the same score $C$ to all $n$ letter positions $\{2, \dots, n+1\}$. Softmax gives each letter weight $1/n$, computing the average mark $\frac{1}{n}\sum_{t=1}^n b_t$. Setting $W^V[\text{CNT}, \text{MATCH}] = n$ rescales that average back into the exact integer count $c = n \cdot \frac{1}{n}\sum_{t=1}^n b_t$.
-          </li>
-          <li>
-            <strong>Head 1 ($\text{S0} \leftarrow s_0$):</strong>
-            The colon attends to position $0$ and copies $\text{TV} \to \text{S0}$, loading $e_{s_0}$. Head 2 is all zero.
-          </li>
-          <li>
-            <strong>Block 1 MLP ($3m(n+1)$ units: one triangle bump per $(s_0, c')$):</strong>
-            A piecewise-linear ReLU network cannot compute the sawtooth function $(s_0 + c) \bmod m$ with a constant-size formula because the output wraps around every $m$ steps. Instead, for each start state $j \in \{0, \dots, m-1\}$ and each candidate count $c' \in \{0, \dots, n\}$, three ReLU units with thresholds at $c'-1,\, c',\, c'+1$ and output weights $(+1, -2, +1)$ form a <strong>triangle bump</strong> (hat function) centered at $c'$:
-            \[
-              \beta_{c'}(c) = \operatorname{ReLU}(c - c' + 1) - 2\,\operatorname{ReLU}(c - c') + \operatorname{ReLU}(c - c' - 1) = \mathbf{1}[c = c'] \quad \text{for all } c \in \mathbb{Z}.
-            \]
-            To select the active start state $s_0 = j$, each unit also reads $\text{S0}_j$ with weight $n+2$ and subtracts $n+2$ in its bias:
-            \[
-              z_{j, c', \chi} = \text{CNT} - c' + \chi + (n+2)(\text{S0}_j - 1), \qquad \chi \in \{+1, 0, -1\}.
-            \]
-            When $\text{S0}_j = 1$, the gate term cancels; when $\text{S0}_j = 0$, the pre-activation is shifted down by $n+2 \ge c + 2$, keeping all three ReLUs strictly negative. Bump $(j, c')$ writes to $\text{OUT}_{(j+c') \bmod m}$, requiring $3m(n+1)$ units ($30$ units for $n=4, m=2$), which <strong>grows linearly with $n$</strong>.
-          </li>
-        </ul>
-
-        <div class="hc-wide">
-          <div class="hc-card">
-            <p class="hc-card-label">Figure 6 &middot; Outcome Block 1 Explorer (Toggle $s_0$, query $q$, or random words)</p>
-            <div class="hc-controls" data-hc="ctl7"></div>
-            <div class="fig" data-hc="fig7"></div>
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <caption><strong>Table 4.</strong> Why three ReLUs with weights $(+1, -2, +1)$ isolate a single integer count $x = c'$.</caption>
-            <thead>
-              <tr><th scope="col">Actual count $x$</th><th scope="col" class="num">$\operatorname{ReLU}(x - c' + 1)$</th><th scope="col" class="num">$\operatorname{ReLU}(x - c')$</th><th scope="col" class="num">$\operatorname{ReLU}(x - c' - 1)$</th><th scope="col" class="num">$\beta_{c'}(x) = r_+ - 2r_0 + r_-$</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>$x \le c' - 1$ (below $c'$)</td><td class="num">$0$</td><td class="num">$0$</td><td class="num">$0$</td><td class="num">$0$</td></tr>
-              <tr><td>$x = c'$ (exact match)</td><td class="num">$1$</td><td class="num">$0$</td><td class="num">$0$</td><td class="num win">$1$</td></tr>
-              <tr><td>$x = c' + d$ ($d \ge 1$)</td><td class="num">$d + 1$</td><td class="num">$d$</td><td class="num">$d - 1$</td><td class="num">$(d+1) - 2d + (d-1) = 0$</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h2 id="sec-inference">7. Readout, Free-Running Inference &amp; Attention Maps</h2>
-
-        <p>
-          The readout matrix $R \in \mathbb{R}^{|\mathcal{V}| \times W}$ converts the final residual stream into token logits $z = X R^{\top}$:
-        </p>
-        <ul>
-          <li><strong>State-value tokens ($A + v$):</strong> read $\text{OUT}_v$ with weight $20$, so $\text{OUT} = e_v$ produces logit $20$ on token $A+v$ and $0$ on all other state values.</li>
-          <li><strong>Colon ($\mathtt{:}$) and $\textsc{eos}$:</strong> are emitted by position clock rather than state computation&mdash;$R[\mathtt{:}, \text{POS}_{\text{colon\_at}}] = 20$ and $R[\textsc{eos}, \text{POS}_{\text{eos\_at}}] = 20$, where $(\text{colon\_at}, \text{eos\_at}) = (2n+2, 2n+4)$ for process and $(n+2, n+4)$ for outcome.</li>
-        </ul>
-
-        <h3>Pass-by-Pass Autoregressive Generation</h3>
-        <p>
-          At test time, the model is given only the prompt (rows $0 \dots n+2$) and generates one token per forward pass by greedy argmax on the last row's logits, appending each predicted token to the input of the next pass. Because the causal mask prevents any row $i$ from reading rows $j > i$, running a single forward pass on the completed sequence produces the <em>exact same</em> activations and logits at every row as pass-by-pass autoregressive decoding. Use the controls below to step through each pass of inference:
-        </p>
-
-        <div class="hc-wide">
-          <div class="hc-card">
-            <p class="hc-card-label">Figure 7 &middot; Autoregressive Free-Running Inference (One Forward Pass per Generated Token)</p>
-            <div class="hc-controls" data-hc="genctl"></div>
-            <div data-hc="genfig" data-gen></div>
-            <div data-hc="geninfo"></div>
-          </div>
-        </div>
-
-        <h3>Inspecting All Six Active Attention Heads</h3>
-        <p>
-          Click through the six active heads below to compare their $T \times T$ causal attention matrices on the running example. Every head is either a sharp single-row lookup (weight $\approx 1$ on one target position) or, in Outcome Head 0, a uniform average of weight $1/n = 0.25$ across the $n = 4$ word positions:
-        </p>
-
-        <div class="hc-wide">
-          <div class="hc-card">
-            <p class="hc-card-label">Figure 8 &middot; Attention Heatmaps Across All Active Heads</p>
-            <div class="hc-grid heat">
-              <div>
-                <div class="hc-controls" data-hc="heads"></div>
-                <div data-hc="fig4"></div>
-              </div>
-              <div>
-                <div class="idea">
-                  <span class="tag-ex">How to read the grid</span>
-                  Row $i$ is the querying position and column $j \le i$ is the key position being read. Grey cells ($j > i$) are hidden by the causal mask. Hover over any cell for its exact attention weight.
-                </div>
-                <ul>
-                  <li><strong>Block 0, Head 0:</strong> Letter rows $2\text{--}5$ attend to row $1$ ($q$); all other rows attend to fallback row $0$.</li>
-                  <li><strong>Proc h0:</strong> Row $6$ ($\textsc{sep}$) attends to row $0$ ($s_0$); rows $7\text{--}9$ attend to themselves ($s_{t-1}$).</li>
-                  <li><strong>Proc h1:</strong> Rows $6\text{--}9$ attend $n=4$ steps back to rows $2\text{--}5$ (the diagonal of marks $b_t$).</li>
-                  <li><strong>Proc h2:</strong> Row $11$ ($\mathtt{:}$) attends to row $10$ ($s_4$) to copy the final answer.</li>
-                  <li><strong>Out h0 &amp; h1:</strong> Row $7$ ($\mathtt{:}$) averages rows $2\text{--}5$ in Head 0 and fetches $s_0$ from row $0$ in Head 1.</li>
-                </ul>
-              </div>
+            <div style="margin-top: 0.9rem; padding-top: 0.85rem; border-top: 1px solid #e2e8f0;">
+              <div class="hc-controls" data-hc="fillctl"></div>
+              <div data-hc="fillfig"></div>
             </div>
           </div>
         </div>
 
-        <h2 id="sec-matrices">8. Matrix-by-Matrix Walkthroughs</h2>
+        <!-- ============================================================ -->
+        <h2 id="sec-routing">3. Position-Routing Primitive &amp; Shared Layer 1</h2>
 
         <p>
-          Every head and MLP sub-layer in both programs is an explicit matrix operation on the residual stream $X$. In the two interactive explorers below, each matrix multiplication $C = A \cdot B$ is drawn in a <strong>Falk scheme</strong>: $A$ sits on the bottom-left, $B$ sits on the top-right, and their product $C$ sits at their intersection so that row $i$ of $A$ and column $j$ of $B$ meet at entry $C[i, j]$.
+          Every active attention head in both executors uses the exact same <strong>position-routing primitive</strong>. Fix the inverse temperature $B := \max\{16,\, 3\log(8(n+3))\}$ and query scale $C_Q := B\sqrt{d_k}$. To make position $i$ attend uniformly over a non-empty causal target set $\mathcal{I}(i) \subseteq \{0, \dots, i\}$, we set:
         </p>
+
+        <div class="eq-block">
+          <div class="eq-row">
+            <span>$$W_K h_j = \mathrm{pos}_j = e_j, \qquad (W_Q h_i)_j = C_Q\,\mathbf{1}[j \in \mathcal{I}(i)] \quad \Longrightarrow \quad \frac{1}{\sqrt{d_k}}(W_Q h_i)^\top (W_K h_j) = B\,\mathbf{1}[j \in \mathcal{I}(i)].$$</span>
+          </div>
+        </div>
+
         <p>
-          Both walkthroughs trace the pass that produces <strong>row 8</strong> (the second state $s_2$ in the process program, and the final answer $s_4$ in the outcome program). Click any stage button (<span class="reg">Part</span> / <span class="reg">Step</span>) or click any cell inside the result matrix to inspect the exact non-zero terms of its dot product.
+          Any position $i$ that should write <em>zero</em> in a given head is routed to a <strong>fallback position</strong> whose value-source slot is zero: position $0$ (holds $s_0$, so $\mathrm{tok}_0 = 0$ and $\mathrm{match}_0 = 0$) or position $1$ (holds $w^\star$, so $\mathrm{val}_1 = 0$). Because every target $j \in \mathcal{I}(i)$ receives score $B$ and every off-target $j \notin \mathcal{I}(i)$ receives score $0$, softmax places nearly all probability mass uniformly on $\mathcal{I}(i)$:
+        </p>
+        <ul>
+          <li>If $|\mathcal{I}(i)| = 1$ (a point lookup), the single target gets weight $\ge 1 - \delta$ and all other positions share $\le \delta$.</li>
+          <li>If $|\mathcal{I}(i)| = n$ (an average over the $n$ context letters), each target gets weight $\frac{1}{n} \pm O(\delta)$.</li>
+        </ul>
+
+        <h3>Shared Layer 1: Broadcast Query &amp; Detect Matches</h3>
+        <p>
+          Embeddings and Layer 1 are <strong>bit-for-bit identical</strong> in $\theta^\star_{\mathrm{step}}$ and $\theta^\star_{\mathrm{out}}$:
+        </p>
+        <ol>
+          <li>
+            <strong>Layer 1, Head 1 (Query Broadcast):</strong> For every context letter position $i \in \{2, \dots, n+1\}$, route $\mathcal{I}(i) = \{1\}$ (fallback $\{0\}$ elsewhere). Set $W_V^{(1,1)}$ to copy $\mathrm{tok} \to \mathrm{qry}$. Every context letter position $1+t$ now stores both its own letter $e_{w_t}$ in <span class="reg">tok</span> and the query $e_{w^\star}$ in <span class="reg">qry</span>. Heads 2 and 3 are zero.
+          </li>
+          <li>
+            <strong>Layer 1 MLP ($|\Sigma|$ ReLU AND-Gates):</strong> Dedicate one hidden unit to each letter $a \in \Sigma$:
+            $$\hat{b}_{1+t} = \sum_{a \in \Sigma} 2\,\operatorname{ReLU}\!\Bigl((\mathrm{tok}_{1+t})_a + (\mathrm{qry}_{1+t})_a - \tfrac{3}{2}\Bigr) \longrightarrow \mathrm{match}_{1+t}.$$
+            For an exact one-hot input, the pre-activation $(\mathrm{tok}_{1+t})_a + (\mathrm{qry}_{1+t})_a - \frac{3}{2}$ takes values strictly in $\{-\frac{3}{2}, -\frac{1}{2}, +\frac{1}{2}\}$: it is $+\frac{1}{2}$ if and only if $w_t = w^\star = a$, so multiplying by $2$ writes $\hat{b}_{1+t} = \mathbf{1}[w_t = w^\star] = b_t$ into <span class="reg">match</span>. Notice the built-in $\frac{1}{2}$ margin separating active from inactive units!
+          </li>
+        </ol>
+
+        <div class="hc-wide">
+          <div class="hc-card">
+            <p class="hc-card-label">Figure 4 &middot; Live Layer 1 Execution &amp; Attention Maps Across All Active Heads</p>
+            <div data-hc="fig5"></div>
+            <div style="margin-top: 0.9rem; padding-top: 0.85rem; border-top: 1px solid #e2e8f0;">
+              <div class="hc-controls" data-hc="heads"></div>
+              <div data-hc="fig4"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <h2 id="sec-step">4. Layer 2 of the Step-by-Step Executor ($\theta^\star_{\mathrm{step}}$)</h2>
+
+        <p>
+          After Layer 1 finishes, every context letter position $1 + t$ holds its match bit $\hat{b}_{1+t} \approx b_t$. The step-by-step executor $\theta^\star_{\mathrm{step}}$ now computes the state sequence one token per forward pass: position $i_t = n + 1 + t$ predicts $s_t = (s_{t-1} + b_t) \bmod m$ using three specialized Layer 2 heads and a <strong>constant-size</strong> MLP whose width does not grow with $n$:
+        </p>
+
+        <ul>
+          <li><strong>Head 1 (Previous State, <span class="reg">val</span> $\to$ <span class="reg">prev</span>):</strong> At $i_1 = n+2$ (holding $\textsc{sep}$), route to $\{0\}$ to fetch $s_0$. At $i_t = n+1+t$ for $t \ge 2$, route to $\{i_t\}$ (self-attention!) because autoregressive decoding has already placed $s_{t-1}$ right at position $i_t$. Fallback $\{1\}$.</li>
+          <li><strong>Head 2 (Current Match Bit, <span class="reg">match</span> $\to$ <span class="reg">cur</span>):</strong> At $i_t = n+1+t$, route to $\{1+t\}$—a fixed lookback offset of exactly $n$ tokens—to pull $\hat{b}_{1+t}$ into <span class="reg">cur</span>. Fallback $\{0\}$.</li>
+          <li><strong>Head 3 (Final Answer Copy, <span class="reg">val</span> $\to$ <span class="reg">out</span>):</strong> At position $2n+3$ (holding $\mathtt{:}$), route to $\{2n+2\}$ (holding $s_n$) and copy <span class="reg">val</span> directly into <span class="reg">out</span> so the final answer token repeats $s_n$. Fallback $\{1\}$.</li>
+          <li>
+            <strong>Layer 2 MLP ($2m$ ReLU Transition Gates — independent of $n$):</strong> For each pair $(s', b') \in \{0, \dots, m-1\} \times \{0, 1\}$, define one ReLU unit:
+            $$q_{s', b'}(i) := (\mathrm{prev}_i)_{s'} + (2b' - 1)\,\mathrm{cur}_i + (1 - b') - \tfrac{3}{2}, \qquad \mathrm{out}_i \mathrel{+}= \sum_{s'=0}^{m-1} \sum_{b' \in \{0,1\}} 2\,e_{(s' + b') \bmod m}\,\operatorname{ReLU}\!\bigl(q_{s',b'}(i)\bigr).$$
+            Expanded explicitly:
+            <ul>
+              <li><em>No-match unit ($b'=0$):</em> $q_{s',0} = (\mathrm{prev}_i)_{s'} - \mathrm{cur}_i - \frac{1}{2}$. Fires at $+\frac{1}{2}$ iff $\mathrm{prev}_i = e_{s'}$ and $\mathrm{cur}_i = 0$, writing $2 \cdot \frac{1}{2} = 1$ to $\mathrm{out}_{s'}$.</li>
+              <li><em>Match unit ($b'=1$):</em> $q_{s',1} = (\mathrm{prev}_i)_{s'} + \mathrm{cur}_i - \frac{3}{2}$. Fires at $+\frac{1}{2}$ iff $\mathrm{prev}_i = e_{s'}$ and $\mathrm{cur}_i = 1$, writing $2 \cdot \frac{1}{2} = 1$ to $\mathrm{out}_{(s'+1)\bmod m}$.</li>
+            </ul>
+            For binary parity ($m=2$), the entire Layer 2 MLP uses just <strong>4 ReLU neurons</strong>—whether $n = 4$ or $n = 1{,}000$!
+          </li>
+        </ul>
+
+        <div class="hc-wide">
+          <div class="hc-card">
+            <p class="hc-card-label">Figure 5 &middot; Live Layer 2 of $\theta^\star_{\mathrm{step}}$: Step-by-Step Routing &amp; 4-Unit Transition MLP</p>
+            <div class="hc-controls" data-hc="ctl6"></div>
+            <div data-hc="fig6"></div>
+          </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <h2 id="sec-outcome">5. Layer 2 of the Direct-Answer Executor ($\theta^\star_{\mathrm{out}}$)</h2>
+
+        <p>
+          Now suppose we delete all intermediate states $s_1, \dots, s_n$ and force the same two-layer network to output $\mathtt{:}\; s_n\; \textsc{eos}$ immediately after $\textsc{sep}$. Position $n+3$ (holding $\mathtt{:}$) has to compute $s_n = (s_0 + \sum_{t=1}^n b_t) \bmod m$ in a single forward pass. Here is how $\theta^\star_{\mathrm{out}}$ does it inside the exact same Layer 2 capacity:
+        </p>
+
+        <ul>
+          <li><strong>Head 1 (Uniform Sum, <span class="reg">match</span> $\to$ <span class="reg">sum</span>):</strong> At position $n+3$, route uniformly over all $n$ context letter positions $\mathcal{I}(n+3) = \{2, \dots, n+1\}$ (fallback $\{0\}$). Each context letter receives attention weight $\approx \frac{1}{n}$. By setting the value projection entry $W_V^{(2,1)}[\mathrm{sum}, \mathrm{match}] = n$, the head multiplies the average match rate $\frac{c}{n}$ by $n$ and writes the exact total count $\mathrm{sum}_{n+3} = \sum_{t=1}^n \hat{b}_{1+t} \approx c \in \{0, \dots, n\}$.</li>
+          <li><strong>Head 2 (Initial State Lookup, <span class="reg">val</span> $\to$ <span class="reg">init</span>):</strong> At position $n+3$, route to $\{0\}$ (fallback $\{1\}$) and copy $\mathrm{val}_0 = e_{s_0}$ into <span class="reg">init</span>. Head 3 is unused ($W_V^{(2,3)} = 0$).</li>
+          <li>
+            <strong>Layer 2 MLP ($3m(n+1)$ Gated 3-ReLU Hat Splines):</strong> A single ReLU cannot compute $c \bmod m$ directly, because modulo-$m$ wraps around $n+1$ times. Instead, for every pair $(j, a) \in \{0, \dots, m-1\} \times \{0, \dots, n\}$, build an integer-exact indicator bump $\beta_a(x)$ using three shifted ReLUs with output weights $(+1, -2, +1)$:
+            $$\beta_a(x) := \operatorname{ReLU}(x - a + 1) - 2\,\operatorname{ReLU}(x - a) + \operatorname{ReLU}(x - a - 1) = \max\!\bigl(0,\, 1 - |x - a|\bigr).$$
+            For every integer $x \in \mathbb{Z}$, $\beta_a(x) = \mathbf{1}[x = a]$. To restrict firing to the true starting state $j = s_0$, add the branch gate $(n + 2)\bigl((\mathrm{init}_{n+3})_j - 1\bigr)$ inside each ReLU:
+            $$\mathrm{out}_{n+3} = \sum_{j=0}^{m-1} \sum_{a=0}^{n} e_{(j+a)\bmod m} \sum_{\varsigma \in \{+1, 0, -1\}} c_\varsigma\,\operatorname{ReLU}\!\Bigl(\mathrm{sum}_{n+3} - a + \varsigma + (n + 2)\bigl((\mathrm{init}_{n+3})_j - 1\bigr)\Bigr),$$
+            where $(c_{+1}, c_0, c_{-1}) = (+1, -2, +1)$. When $j = s_0$, the gate term equals $0$, so the active branch recovers $\beta_a(c) = \mathbf{1}[c = a]$ and writes $1$ to $\mathrm{out}_{(s_0 + c)\bmod m}$. When $j \ne s_0$, the gate term equals $-(n + 2)$; since $\mathrm{sum}_{n+3} - a + \varsigma \le n - 0 + 1 = n + 1$, every pre-activation on every wrong branch is $\le -1$ and is completely zeroed out by ReLU!
+          </li>
+        </ul>
+
+        <div class="hc-wide">
+          <div class="hc-card">
+            <p class="hc-card-label">Figure 6A &middot; Geometry of the 3-ReLU Integer Hat Spline &amp; Branch Gating</p>
+            <svg viewBox="0 0 880 305" role="img" aria-label="Two-panel geometric plot showing how three ReLUs form a unit triangle bump centered at integer a on the left, and how the -(n+2) branch gate silences all wrong initial-state branches on the right." font-family="Optima, Candara, 'URW Classico', 'Source Sans 3', sans-serif">
+              <!-- Left Panel: 3-ReLU Hat Spline -->
+              <rect x="10" y="10" width="420" height="285" rx="6" fill="#fafbfd" stroke="#dce2ec" stroke-width="1.2"/>
+              <text x="220" y="33" text-anchor="middle" font-size="13.5" font-weight="700" fill="#111318">1. Building the Unit Indicator Bump βₐ(x)</text>
+              <text x="220" y="51" text-anchor="middle" font-size="11.5" fill="#4b5563">ReLU(x−a+1) − 2·ReLU(x−a) + ReLU(x−a−1) = max(0, 1 − |x − a|)</text>
+
+              <!-- Axes left -->
+              <line x1="48" y1="220" x2="405" y2="220" stroke="#64748b" stroke-width="1.4"/>
+              <line x1="65" y1="80" x2="65" y2="245" stroke="#64748b" stroke-width="1.4"/>
+              <!-- Horizontal grid for y=1 -->
+              <line x1="65" y1="120" x2="400" y2="120" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+              <text x="58" y="124" text-anchor="end" font-size="11" fill="#4b5563" font-weight="700">1</text>
+              <text x="58" y="224" text-anchor="end" font-size="11" fill="#4b5563">0</text>
+              <text x="405" y="236" text-anchor="end" font-size="11" fill="#4b5563">count x</text>
+
+              <!-- Integer ticks: a-2=110, a-1=165, a=220, a+1=275, a+2=330, a+3=385 -->
+              <g font-size="11" fill="#4b5563" text-anchor="middle">
+                <line x1="110" y1="216" x2="110" y2="224" stroke="#64748b"/><text x="110" y="238">a−2</text>
+                <line x1="165" y1="216" x2="165" y2="224" stroke="#64748b"/><text x="165" y="238">a−1</text>
+                <line x1="220" y1="216" x2="220" y2="224" stroke="#1d5fd6" stroke-width="1.6"/><text x="220" y="238" fill="#1d5fd6" font-weight="700">a</text>
+                <line x1="275" y1="216" x2="275" y2="224" stroke="#64748b"/><text x="275" y="238">a+1</text>
+                <line x1="330" y1="216" x2="330" y2="224" stroke="#64748b"/><text x="330" y="238">a+2</text>
+              </g>
+
+              <!-- Component ReLUs (dashed faint guides) -->
+              <!-- +ReLU(x - (a-1)): slope +1 starting at x=165 -->
+              <polyline points="65,220 165,220 275,85" fill="none" stroke="#93c5fd" stroke-width="1.6" stroke-dasharray="5 3"/>
+              <text x="280" y="88" font-size="10.5" fill="#1d5fd6">+1·ReLU(x−a+1)</text>
+              <!-- +ReLU(x - (a+1)): slope +1 starting at x=275 -->
+              <polyline points="275,220 385,85" fill="none" stroke="#0f766e" stroke-width="1.4" stroke-dasharray="5 3" opacity="0.7"/>
+              <text x="342" y="142" font-size="10.5" fill="#0f766e">+1·ReLU(x−a−1)</text>
+              <!-- -2 ReLU(x - a) indicator note -->
+              <text x="292" y="182" font-size="10.5" fill="#dc2626">−2·ReLU(x−a) bends</text>
+              <text x="292" y="195" font-size="10.5" fill="#dc2626">slope from +1 to −1</text>
+
+              <!-- Shaded hat triangle -->
+              <polygon points="165,220 220,120 275,220" fill="#d95f02" fill-opacity="0.16"/>
+              <polyline points="65,220 165,220 220,120 275,220 385,220" fill="none" stroke="#d95f02" stroke-width="2.8"/>
+
+              <!-- Integer evaluation dots -->
+              <circle cx="110" cy="220" r="3.5" fill="#64748b"/>
+              <circle cx="165" cy="220" r="3.5" fill="#64748b"/>
+              <circle cx="220" cy="120" r="5" fill="#d95f02" stroke="#ffffff" stroke-width="1.5"/>
+              <circle cx="275" cy="220" r="3.5" fill="#64748b"/>
+              <circle cx="330" cy="220" r="3.5" fill="#64748b"/>
+
+              <!-- Leakage tolerance tube around a -->
+              <rect x="212" y="114" width="16" height="106" fill="#1d5fd6" fill-opacity="0.12" stroke="#1d5fd6" stroke-width="0.9" stroke-dasharray="2 2"/>
+              <text x="220" y="274" text-anchor="middle" font-size="11" fill="#111318">At x = a ± ε, slope ±1 gives βₐ(x) = 1 − |ε| (zero error amplification)</text>
+
+              <!-- Right Panel: Branch Gating -->
+              <rect x="450" y="10" width="420" height="285" rx="6" fill="#fafbfd" stroke="#dce2ec" stroke-width="1.2"/>
+              <text x="660" y="33" text-anchor="middle" font-size="13.5" font-weight="700" fill="#111318">2. Silencing Wrong Branches with Gate −(n + 2)</text>
+              <text x="660" y="51" text-anchor="middle" font-size="11.5" fill="#4b5563">Pre-activation z = sum − a + ς + (n + 2)(initⱼ − 1)</text>
+
+              <!-- Number line for pre-activation z -->
+              <line x1="480" y1="158" x2="845" y2="158" stroke="#64748b" stroke-width="1.5"/>
+              <!-- ReLU threshold z = 0 at x = 675 -->
+              <line x1="675" y1="78" x2="675" y2="232" stroke="#111318" stroke-width="1.6" stroke-dasharray="4 3"/>
+              <text x="675" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111318">ReLU threshold z = 0</text>
+              <text x="575" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">ReLU(z) = 0 (silenced)</text>
+              <text x="765" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">ReLU(z) = z (active)</text>
+
+              <!-- Wrong branch band: z <= -1 -->
+              <rect x="485" y="114" width="142" height="32" rx="5" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+              <text x="556" y="134" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">Wrong branch (j ≠ s₀)</text>
+              <!-- Safety gap [-1, 0] -->
+              <rect x="627" y="114" width="48" height="32" fill="#fef3c7" stroke="#d97706" stroke-width="1" stroke-dasharray="2 2"/>
+              <text x="651" y="134" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400e">gap ≥ 1</text>
+              <line x1="627" y1="152" x2="627" y2="164" stroke="#dc2626" stroke-width="1.6"/>
+              <text x="627" y="177" text-anchor="middle" font-size="11" fill="#b91c1c" font-weight="700">−1</text>
+              <text x="675" y="177" text-anchor="middle" font-size="11" fill="#111318" font-weight="700">0</text>
+
+              <!-- Active branch band: j = s0 -->
+              <rect x="645" y="190" width="185" height="32" rx="5" fill="#ebf2ff" stroke="#1d5fd6" stroke-width="1.5"/>
+              <text x="738" y="210" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d5fd6">True branch (j = s₀): gate = 0</text>
+
+              <!-- Bottom explanation -->
+              <text x="660" y="252" text-anchor="middle" font-size="11.2" fill="#111318">Max pre-activation when j ≠ s₀:  n − 0 + 1 − (n + 2) = −1</text>
+              <text x="660" y="272" text-anchor="middle" font-size="11.2" fill="#0f766e" font-weight="700">With finite-B leakage: z ≤ −1 + (5n + 2)δ &lt; 0  ⇒  exact 0 contribution</text>
+            </svg>
+            <p class="hc-caption">
+              <strong>Left:</strong> Three shifted ReLUs cancel linearly outside $[a-1, a+1]$ to carve out a unit triangle bump at $x = a$ with Lipschitz constant $1$. <strong>Right:</strong> Subtracting $n+2$ on every inactive branch ($j \ne s_0$) keeps all wrong-branch pre-activations below $-1$, giving a full unit of safety margin against finite-temperature softmax leakage.
+            </p>
+          </div>
+        </div>
+
+        <p>
+          Try changing $s_0$, the query letter $w^\star$, or generating a new word below to watch Head 1 fan out with uniform weight $1/n$, multiply by $n$ into <span class="reg">sum</span>, and light up the exact matching hat spline in the active $s_0$ group:
         </p>
 
         <div class="hc-wide">
           <div class="hc-card">
-            <p class="hc-card-label">Figure 9 &middot; Process Program: Complete Matrix-by-Matrix Walkthrough (Producing Row 8)</p>
+            <p class="hc-card-label">Figure 6B &middot; Live Layer 2 of $\theta^\star_{\mathrm{out}}$: Uniform Count &amp; Active Bump Group</p>
+            <div class="hc-controls" data-hc="ctl7"></div>
+            <div data-hc="fig7"></div>
+          </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <h2 id="sec-margin">6. Finite-Temperature Exactness &amp; Uniform Margin $&gt; 19$</h2>
+
+        <p>
+          In idealized hard-attention constructions, softmax is replaced by $\arg\max$ (infinite temperature $B \to \infty$). Here, both executors run with <strong>finite</strong> weights and standard smooth softmax at $B = \max\{16,\, 3\log(8(n+3))\}$. Why does finite-temperature attention leakage never cause a wrong prediction—even at $n = 1{,}000$?
+        </p>
+
+        <div class="callout proof">
+          <p>
+            <span class="callout-title">Error-Propagation Summary</span>
+            Because $d_k = 2n + 6$ and $B \ge 3\log(8(n+3))$, every routed head puts at most $\delta := (d_k - 1)e^{-B}$ total probability mass outside its target set $\mathcal{I}(i)$, and
+            $$\delta = (2n + 5)e^{-B} \le \frac{2n + 5}{512(n + 3)^3} &lt; \frac{1}{256(n + 3)^2}.$$
+          </p>
+          <p>
+            Propagating $\delta$ through both layers shows every coordinate of $\mathrm{out}_i$ stays within $\frac{1}{128}$ of the exact target one-hot $e_{s^\star(i)}$:
+          </p>
+          <p>
+            <strong>1. Shared Layer 1:</strong> Head 1 copies $\mathrm{qry}_i$ within $\ell_\infty$ error $\delta &lt; 2^{-10}$. Because every Layer 1 MLP pre-activation sits at $\{-\frac{3}{2}, -\frac{1}{2}, +\frac{1}{2}\}$, a perturbation of $\delta$ never flips any ReLU sign, giving $|\hat{b}_{1+t} - b_t| \le 2\delta$ (and $|\hat{b}_i| \le 2\delta$ on non-letter positions, where $\mathrm{tok}_i = 0$).
+          </p>
+          <p>
+            <strong>2. Layer 2 of $\theta^\star_{\mathrm{step}}$:</strong> Head 1 reads $\mathrm{prev}_i$ within $\delta$; Head 2 reads $\mathrm{cur}_i$ within $4\delta$ (combining $2\delta$ from Layer 1 and $2\delta$ from Layer 2 off-target leakage). Every transition ReLU pre-activation still stays within $5\delta &lt; \frac{1}{2}$ of $\{-\frac{3}{2}, -\frac{1}{2}, +\frac{1}{2}\}$, so only the true unit fires and $\|\mathrm{out}_i - e_{s^\star(i)}\|_\infty \le 11\delta &lt; \frac{1}{128}$.
+          </p>
+          <p>
+            <strong>3. Layer 2 of $\theta^\star_{\mathrm{out}}$:</strong> Head 1 averages $n$ context marks and scales by $n$, giving $|\mathrm{sum}_{n+3} - c| \le 4n\delta &lt; \frac{1}{64(n+3)}$, while Head 2 reads $\mathrm{init}_{n+3}$ within $\delta$. On every wrong branch $j \ne s_0$, the pre-activation is at most $-1 + (5n + 2)\delta &lt; 0$, so ReLU zeroes it out identically. On the true branch $j = s_0$, only the $a = c$ hat spline is active (within $1 - (5n+2)\delta$) and its immediate neighbors $a = c \pm 1$ leak at most $(5n+2)\delta$, giving $\|\mathrm{out}_{n+3} - e_{s_n}\|_\infty \le (5n + 2)\delta &lt; \frac{1}{128}$.
+          </p>
+          <p>
+            <strong>4. Linear Readout ($V = 20\,\mathrm{out}$):</strong> At every supervised state position, the true token's logit is at least $20(1 - \frac{1}{128}) \approx 19.84$ while every competing token's logit is at most $\frac{20}{128} \approx 0.16$. At delimiter positions ($\mathtt{:}$ and $\textsc{eos}$), exact position one-hots give logit $20$ vs. $\le \frac{20}{128}$. Hence every supervised token has a <strong>uniform logit margin strictly greater than $19$</strong>!
+          </p>
+        </div>
+
+        <p>
+          Because the forward pass is continuous in the weights and the margin is strictly positive ($&gt; 19$) uniformly over the finite prompt domain, 100% exact autoregressive decoding holds not just at the isolated points $\theta^\star_{\mathrm{step}}$ and $\theta^\star_{\mathrm{out}}$, but on a full <strong>open neighborhood</strong> around each parameter vector.
+        </p>
+
+        <div class="hc-wide">
+          <div class="hc-card">
+            <p class="hc-card-label">Figure 7A &middot; Certified Finite-Temperature Error Budget &amp; Margin Pipeline</p>
+            <svg viewBox="0 0 880 205" role="img" aria-label="Flowchart showing softmax leakage delta propagating through Layer 1, Layer 2 of step and direct executors, and readout to guarantee a uniform logit margin greater than 19." font-family="Optima, Candara, 'URW Classico', 'Source Sans 3', sans-serif">
+              <defs>
+                <marker id="eb-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+                </marker>
+              </defs>
+
+              <!-- Stage 1: Softmax Leakage -->
+              <rect x="12" y="42" width="168" height="114" rx="7" fill="#f5f7fb" stroke="#475569" stroke-width="1.4"/>
+              <text x="96" y="65" text-anchor="middle" font-size="12.5" font-weight="700" fill="#111318">1. Softmax Leakage</text>
+              <text x="96" y="88" text-anchor="middle" font-size="11.5" fill="#1d5fd6" font-weight="700">B = max(16, 3 log(8(n+3)))</text>
+              <text x="96" y="110" text-anchor="middle" font-size="11.5" fill="#111318">δ = (dₖ − 1) e⁻ᴮ</text>
+              <text x="96" y="132" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">δ &lt; 1 / (256(n+3)²)</text>
+
+              <line x1="180" y1="99" x2="206" y2="99" stroke="#475569" stroke-width="1.8" marker-end="url(#eb-arrow)"/>
+
+              <!-- Stage 2: Layer 1 -->
+              <rect x="210" y="42" width="168" height="114" rx="7" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.5"/>
+              <text x="294" y="65" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f766e">2. Shared Layer 1</text>
+              <text x="294" y="88" text-anchor="middle" font-size="11.5" fill="#111318">‖qry − e_w*‖∞ ≤ δ</text>
+              <text x="294" y="110" text-anchor="middle" font-size="11.5" fill="#111318">|b̂ₜ − bₜ| ≤ 2δ</text>
+              <text x="294" y="133" text-anchor="middle" font-size="11" fill="#4b5563">Zero ReLU sign flips (δ ≪ ½)</text>
+
+              <!-- Split to Stage 3 top & bottom -->
+              <path d="M378,99 L396,99 L396,54 L414,54" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#eb-arrow)"/>
+              <path d="M378,99 L396,99 L396,144 L414,144" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#eb-arrow)"/>
+
+              <!-- Stage 3 Top: Step L2 -->
+              <rect x="418" y="16" width="212" height="76" rx="7" fill="#ebf2ff" stroke="#1d5fd6" stroke-width="1.5"/>
+              <text x="524" y="36" text-anchor="middle" font-size="12" font-weight="700" fill="#1d5fd6">3a. Layer 2 (θ*_step)</text>
+              <text x="524" y="56" text-anchor="middle" font-size="11.3" fill="#111318">|cur − bₜ| ≤ 4δ,  ‖prev − y‖∞ ≤ δ</text>
+              <text x="524" y="76" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d5fd6">‖out − e_s*‖∞ ≤ 11δ &lt; 1/128</text>
+
+              <!-- Stage 3 Bottom: Outcome L2 -->
+              <rect x="418" y="106" width="212" height="76" rx="7" fill="#fff7ed" stroke="#d95f02" stroke-width="1.5"/>
+              <text x="524" y="126" text-anchor="middle" font-size="12" font-weight="700" fill="#d95f02">3b. Layer 2 (θ*_out)</text>
+              <text x="524" y="146" text-anchor="middle" font-size="11.3" fill="#111318">|sum − c| ≤ 4nδ,  wrong z &lt; 0</text>
+              <text x="524" y="166" text-anchor="middle" font-size="11.5" font-weight="700" fill="#d95f02">‖out − e_sₙ‖∞ ≤ (5n+2)δ &lt; 1/128</text>
+
+              <!-- Merge to Stage 4 -->
+              <path d="M630,54 L648,54 L648,99 L666,99" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#eb-arrow)"/>
+              <path d="M630,144 L648,144 L648,99 L666,99" fill="none" stroke="#475569" stroke-width="1.6"/>
+
+              <!-- Stage 4: Readout Margin -->
+              <rect x="670" y="34" width="198" height="130" rx="7" fill="#f0fdf4" stroke="#0f766e" stroke-width="1.8"/>
+              <text x="769" y="57" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f766e">4. Readout Margin</text>
+              <text x="769" y="79" text-anchor="middle" font-size="11.5" fill="#111318">True logit ≥ 20(1 − 1/128)</text>
+              <text x="769" y="99" text-anchor="middle" font-size="11.5" fill="#111318">Other logit ≤ 20/128</text>
+              <rect x="688" y="112" width="162" height="36" rx="5" fill="#0f766e"/>
+              <text x="769" y="135" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">Margin &gt; 19.0</text>
+            </svg>
+          </div>
+        </div>
+
+        <p>
+          Test that bound live right here: dial down the inverse temperature $B$ or inject i.i.d. Gaussian noise $\mathcal{N}(0, \sigma^2)$ into every weight tensor of both executors and watch how their accuracy and minimum logit margin behave across 24 random prompts:
+        </p>
+
+        <div class="hc-wide">
+          <div class="hc-card">
+            <p class="hc-card-label">Figure 7B &middot; Live Temperature &amp; Perturbation Robustness Lab</p>
+            <div class="hc-controls" data-hc="robctl"></div>
+            <div data-hc="robfig"></div>
+            <p class="hc-caption">
+              Notice two things when you sweep $B$ and $\sigma$: at $B = 16, \sigma = 0$, both executors hit <strong>100% exact accuracy with margin $\approx 20.00$</strong>. Under larger weight noise ($\sigma \approx 0.005\text{–}0.015$) or very low temperature ($B = 2\text{–}4$), $\theta^\star_{\mathrm{out}}$ degrades earlier because its Layer 2 value matrix amplifies noise by $n$ and its branch gate multiplies $\mathrm{init}$ noise by $n + 2$, whereas $\theta^\star_{\mathrm{step}}$ only propagates unit-scale local signals.
+            </p>
+          </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <h2 id="sec-decoding">7. Autoregressive Decoding &amp; Matrix-by-Matrix Walkthrough</h2>
+
+        <p>
+          During free-running generation, the Transformer receives only the $(n+3)$-token prompt at first and generates one token per forward pass by taking $\arg\max$ of the last row's logits, appending that token, and running again until $\textsc{eos}$. Because attention is strictly causal, appending new tokens never alters the hidden states of earlier positions.
+        </p>
+
+        <div class="hc-wide">
+          <div class="hc-card">
+            <p class="hc-card-label">Figure 8 &middot; Live Free-Running Autoregressive Decoding (One Forward Pass per Token)</p>
+            <div class="hc-controls" data-hc="genctl"></div>
+            <div data-hc="genfig" data-gen="1"></div>
+            <div data-hc="geninfo"></div>
+          </div>
+        </div>
+
+        <p>
+          Want to inspect every single matrix multiplication $C = A \cdot B$ in detail? Both walkthroughs below use Falk's matrix-product layout ($B$ above $C$, $A$ to the left of $C$) on the forward pass that produces <strong>row 8</strong> (which predicts $s_2$ in $\theta^\star_{\mathrm{step}}$ and the final answer $s_4$ in $\theta^\star_{\mathrm{out}}$). Click any stage button or click any individual cell in $C$ to see the exact non-zero terms of its dot product.
+        </p>
+
+        <div class="hc-wide">
+          <div class="hc-card">
+            <p class="hc-card-label">Figure 9A &middot; Matrix-by-Matrix Walkthrough of $\theta^\star_{\mathrm{step}}$ (Producing Row 8)</p>
             <div class="hc-controls mx-ctl" data-hc="mxctlp"></div>
             <div class="mx-grid">
               <div data-hc="mxfigp" data-mx="process"></div>
@@ -885,7 +1126,7 @@
 
         <div class="hc-wide">
           <div class="hc-card">
-            <p class="hc-card-label">Figure 10 &middot; Outcome Program: Complete Matrix-by-Matrix Walkthrough (Producing Row 8)</p>
+            <p class="hc-card-label">Figure 9B &middot; Matrix-by-Matrix Walkthrough of $\theta^\star_{\mathrm{out}}$ (Producing Row 8)</p>
             <div class="hc-controls mx-ctl" data-hc="mxctlo"></div>
             <div class="mx-grid">
               <div data-hc="mxfigo" data-mx="outcome"></div>
@@ -894,15 +1135,16 @@
           </div>
         </div>
 
-        <h2 id="sec-playground">9. Interactive Playground &amp; Summary</h2>
+        <!-- ============================================================ -->
+        <h2 id="sec-playground">8. Live Interactive Playground &amp; Comparison</h2>
 
         <p>
-          Test both hand-coded executors on any input: change the query letter $q$, toggle the start state $s_0$, click individual letters of the word to cycle them, or draw a random word. Every figure on the page updates live, and you can inspect the full $P \times W$ residual stream after the embedding layer, Block 0, or Block 1 for either program.
+          Change the query letter $w^\star$, toggle $s_0$, click any letter of the context word to cycle it, or draw a random word. Every interactive figure above updates simultaneously, and you can inspect the full $T \times d_{\mathrm{model}}$ residual stream after embeddings, Layer 1, or Layer 2 for either executor.
         </p>
 
         <div class="hc-wide">
           <div class="hc-card">
-            <p class="hc-card-label">Figure 11 &middot; Live Playground: Modify the Prompt and Inspect the Residual Stream</p>
+            <p class="hc-card-label">Figure 10 &middot; Live Prompt Playground &amp; Residual Stream Inspector</p>
             <div class="hc-controls" data-hc="ctl8"></div>
             <div class="hc-grid play">
               <div>
@@ -912,55 +1154,180 @@
               <div>
                 <div data-hc="outputs"></div>
                 <p class="hc-info">
-                  <strong>Reading the residual matrix $X$:</strong> rows are token positions $0 \dots T-1$ and columns are the $W = 33$ coordinates partitioned into the 10 named slots. Blue entries are positive, red entries are negative; hover over any cell to see its exact coordinate and numerical value.
+                  <strong>Reading the residual matrix:</strong> rows are token positions $0 \dots T-1$ and columns are the $d_{\mathrm{model}} = 33$ coordinates grouped into the 10 named slots. Blue cells are positive, red cells are negative; hover over any cell to read its exact slot coordinate and numerical value.
                 </p>
               </div>
             </div>
           </div>
         </div>
 
-        <h3>Side-by-Side Comparison of the Two Programs</h3>
+        <h3>Side-by-Side Summary of the Two Hand-Coded Executors</h3>
 
         <div class="table-wrap">
           <table>
-            <caption><strong>Table 5.</strong> Exact comparison between the hand-coded Process and Outcome programs inside the shared two-block Transformer.</caption>
+            <caption><strong>Table 3.</strong> Structural comparison of $\theta^\star_{\mathrm{step}}$ and $\theta^\star_{\mathrm{out}}$ inside the shared normalization-free two-layer causal Transformer.</caption>
             <thead>
-              <tr><th scope="col">Property</th><th scope="col">Process Program</th><th scope="col">Outcome Program</th></tr>
+              <tr>
+                <th scope="col">Property</th>
+                <th scope="col">Step-by-Step Executor ($\theta^\star_{\mathrm{step}}$)</th>
+                <th scope="col">Direct-Answer Executor ($\theta^\star_{\mathrm{out}}$)</th>
+              </tr>
             </thead>
             <tbody>
-              <tr><td>Embeddings ($E_{\mathrm{tok}}, E_{\mathrm{pos}}$) &amp; Block 0</td><td colspan="2">Identical weights (0 parameter entries differ; both compute $\text{MATCH}_t = \mathbf{1}[w_t = q]$)</td></tr>
-              <tr><td>Where weights differ</td><td colspan="2">Block 1 ($W^Q, W^K, W^V, W_{\mathrm{in}}, b, W_{\mathrm{out}}$) and 4 entries of $R$ (positions of $\mathtt{:}$ and $\textsc{eos}$)</td></tr>
-              <tr><td>Computation strategy</td><td>Iterative loop body: $s_t = (s_{t-1} + b_t) \bmod m$</td><td>Single-shot aggregation: $(s_0 + \sum_{t=1}^n b_t) \bmod m$</td></tr>
-              <tr><td>Marks read per output token</td><td>$1$ (looks $n$ steps back to $w_t$)</td><td>All $n$ at once (uniform attention of weight $1/n$)</td></tr>
-              <tr><td>Block 1 heads used</td><td>3 ($\text{PREV} \leftarrow s_{t-1}$, $\text{MT} \leftarrow b_t$, copy $s_n$ at $\mathtt{:}$)</td><td>2 ($\text{CNT} \leftarrow n \cdot \text{mean}(b)$, $\text{S0} \leftarrow s_0$)</td></tr>
-              <tr><td>Block 1 active ReLU units</td><td>$2m$ ($4$ units for $m = 2$)</td><td>$3m(n+1)$ ($30$ units for $n = 4, m = 2$)</td></tr>
-              <tr><td>Circuit size grows with $n$?</td><td class="win">No (constant $2m$ units)</td><td>Yes (linear in horizon $n$)</td></tr>
-              <tr><td>Supervised target tokens per row</td><td>$n + 3$ ($s_1 \dots s_n, \mathtt{:}, s_n, \textsc{eos}$)</td><td>$3$ ($\mathtt{:}, s_n, \textsc{eos}$)</td></tr>
+              <tr><td>Embeddings &amp; Layer 1</td><td colspan="2">Identical weights (0 parameters differ; both compute $\hat{b}_t = \mathbf{1}[w_t = w^\star]$ in <span class="reg">match</span>)</td></tr>
+              <tr><td>Parameters that differ</td><td colspan="2">Layer 2 weights and 2 delimiter positions in readout $V$ ($\mathtt{:}$ and $\textsc{eos}$)</td></tr>
+              <tr><td>Algorithmic strategy</td><td>Iterative loop: $s_t = (s_{t-1} + b_t) \bmod m$</td><td>Parallel count-and-wrap: $(s_0 + \sum_{t=1}^n b_t) \bmod m$</td></tr>
+              <tr><td>Context marks read per step</td><td>$1$ (fixed lookback offset $n$)</td><td>All $n$ simultaneously (uniform weight $1/n$, scaled by $n$)</td></tr>
+              <tr><td>Active Layer 2 heads</td><td>3 (<span class="reg">prev</span>, <span class="reg">cur</span>, copy $s_n$ at $\mathtt{:}$)</td><td>2 (<span class="reg">sum</span>, <span class="reg">init</span>; Head 3 unused)</td></tr>
+              <tr><td>Active Layer 2 MLP units</td><td class="win">$2m$ (constant in $n$; $4$ units for $m=2$)</td><td>$3m(n+1)$ (linear in $n$; $6(n+1)$ units for $m=2$)</td></tr>
+              <tr><td>Output length after prompt</td><td>$n + 3$ tokens ($s_1 \dots s_n, \mathtt{:}, s_n, \textsc{eos}$)</td><td>$3$ tokens ($\mathtt{:}, s_n, \textsc{eos}$)</td></tr>
+              <tr><td>Certified logit margin</td><td>$&gt; 19$ on all $n+3$ supervised tokens</td><td>$&gt; 19$ on all $3$ supervised tokens</td></tr>
             </tbody>
           </table>
         </div>
 
+        <!-- ============================================================ -->
+        <h2 id="sec-reproduce">9. Reproduce It Yourself (Standalone PyTorch Code)</h2>
+
         <p>
-          Because both programs live inside the exact same parameter space and achieve $100\%$ accuracy on every input, the failure of standard outcome training is not a failure of capacity. Rather, outcome supervision asks gradient descent to discover a global count-and-wrap circuit from a single end-of-sequence bit whose correlation with any individual letter mark vanishes as $n$ grows, whereas process supervision supplies a local, constant-size transition target at every step.
+          Everything in this post can be reproduced in a single standalone PyTorch script with zero external dependencies beyond <code>torch</code>. It implements the exact <code>ResidualSlots</code> partition, shared normalization-free two-layer <code>forward</code> pass, <code>build_step_executor</code> ($\theta^\star_{\mathrm{step}}$), <code>build_outcome_executor</code> ($\theta^\star_{\mathrm{out}}$), free-running autoregressive evaluation, minimum logit-margin verification, and Gaussian perturbation checks.
         </p>
+
+        <div class="repro-bar">
+          <a class="repro-dl" href="/assets/two_block_executors.py" download>Download two_block_executors.py</a>
+          <span class="repro-meta">Self-contained &middot; Python 3.10+ &amp; PyTorch &middot; CPU or CUDA</span>
+        </div>
+
+        <h3>Quick-Start Commands</h3>
+        <pre><code># 1. Default benchmark (A=4, n=12, m=2, 500 random prompts + margin &amp; noise checks)
+python two_block_executors.py
+
+# 2. Match the interactive browser example (A=4, n=4, m=2)
+python two_block_executors.py --word-len 4 --num-examples 200
+
+# 3. General modulo-m counting (A=4, n=6, m=5)
+python two_block_executors.py --word-len 6 --mod 5 --num-examples 200
+
+# 4. Long-horizon scaling check (n=1000, d_model=2025, d_mlp=6006)
+python two_block_executors.py --word-len 1000 --num-examples 32 --batch-size 8 --perturb</code></pre>
+
+        <h3>Expected Output</h3>
+        <pre><code>$ python two_block_executors.py --word-len 4 --num-examples 200 --perturb 1e-4 5e-4
+Config: A=4, n=4, m=2, d_k=14, d_model=33, d_mlp=30, params=17,154, device=cpu
+Routing gap B=16.00, off-target mass delta=1.46e-06, max |theta_step - theta_out| on shared trunk=0.0e+00
+  step     exact_acc=1.0000  min_logit_margin=19.9999
+    + N(0, 0.0001^2) over 5 draws: worst_exact=1.0000  worst_margin=~19.88
+    + N(0, 0.0005^2) over 5 draws: worst_exact=1.0000  worst_margin=~19.41
+  outcome  exact_acc=1.0000  min_logit_margin=19.9997
+    + N(0, 0.0001^2) over 5 draws: worst_exact=1.0000  worst_margin=~19.16
+    + N(0, 0.0005^2) over 5 draws: worst_exact=1.0000  worst_margin=~15.82
+
+$ python two_block_executors.py --word-len 12 --num-examples 500 --perturb
+Config: A=4, n=12, m=2, d_k=30, d_model=49, d_mlp=78, params=49,842, device=cpu
+Routing gap B=16.00, off-target mass delta=3.26e-06, max |theta_step - theta_out| on shared trunk=0.0e+00
+  step     exact_acc=1.0000  min_logit_margin=19.9997
+  outcome  exact_acc=1.0000  min_logit_margin=19.9988</code></pre>
+
+        <h3>Core Construction Code</h3>
+        <p>
+          For readability right inside the page, here are the core pieces from <a href="/assets/two_block_executors.py"><code>two_block_executors.py</code></a>—the shared forward pass, the shared Layer 1 builder, and both Layer 2 executors:
+        </p>
+
+        <pre><code>def forward(params: dict[str, torch.Tensor], token_ids: torch.Tensor, cfg: Config) -&gt; torch.Tensor:
+    """Normalization-free 2-layer causal Transformer returning logits (B, T, vocab_size)."""
+    seq_len = token_ids.shape[1]
+    hidden = params["wte"][token_ids] + params["wpe"][:seq_len]
+    causal_mask = torch.ones(seq_len, seq_len, dtype=torch.bool, device=token_ids.device).triu(1)
+    scale = math.sqrt(cfg.max_seq_len)
+
+    for block in range(2):
+        q = torch.einsum("btw,hdw-&gt;bhtd", hidden, params[f"{block}.q"])
+        k = torch.einsum("btw,hdw-&gt;bhtd", hidden, params[f"{block}.k"])
+        v = torch.einsum("btw,hvw-&gt;bhtv", hidden, params[f"{block}.v"])
+        scores = (q @ k.transpose(-1, -2) / scale).masked_fill(causal_mask, -math.inf)
+        hidden = hidden + (scores.softmax(dim=-1) @ v).sum(dim=1)
+        hidden = hidden + F.relu(hidden @ params[f"{block}.mlp_in"].T + params[f"{block}.mlp_b"]) @ params[f"{block}.mlp_out"].T
+
+    return hidden @ params["readout"].T
+
+
+def build_step_executor(cfg: Config) -&gt; dict[str, torch.Tensor]:
+    """Construct exact step-by-step executor theta*_step."""
+    n, m, slots = cfg.word_len, cfg.mod, cfg.slots
+    params = _build_shared_layer1(cfg)
+
+    prev_targets = {n + 1 + t: [0 if t == 1 else n + 1 + t] for t in range(1, n + 1)}
+    mark_targets = {n + 1 + t: [1 + t] for t in range(1, n + 1)}
+    copy_targets = {2 * n + 3: [2 * n + 2]}
+
+    _set_routing(params, 1, 0, prev_targets, fallback=1, cfg=cfg)
+    _set_routing(params, 1, 1, mark_targets, fallback=0, cfg=cfg)
+    _set_routing(params, 1, 2, copy_targets, fallback=1, cfg=cfg)
+
+    params["1.v"][0][slots.prev, slots.tok_value] = torch.eye(m)
+    params["1.v"][1][slots.match_token, slots.match] = torch.eye(1)
+    params["1.v"][2][slots.out, slots.tok_value] = torch.eye(m)
+
+    u = 0
+    for s_val in range(m):
+        # No-match unit (b_t = 0): stay at s_val
+        params["1.mlp_in"][u, slots.prev.start + s_val] = 1.0
+        params["1.mlp_in"][u, slots.match_token.start] = -1.0
+        params["1.mlp_b"][u] = -0.5
+        params["1.mlp_out"][slots.out.start + s_val, u] = 2.0
+        u += 1
+
+        # Match unit (b_t = 1): advance to (s_val + 1) mod m
+        params["1.mlp_in"][u, slots.prev.start + s_val] = 1.0
+        params["1.mlp_in"][u, slots.match_token.start] = 1.0
+        params["1.mlp_b"][u] = -1.5
+        params["1.mlp_out"][slots.out.start + (s_val + 1) % m, u] = 2.0
+        u += 1
+
+    return _set_readout(params, colon_at=2 * n + 2, eos_at=2 * n + 4, cfg=cfg)
+
+
+def build_outcome_executor(cfg: Config) -&gt; dict[str, torch.Tensor]:
+    """Construct exact direct-answer executor theta*_out."""
+    n, m, slots = cfg.word_len, cfg.mod, cfg.slots
+    params = _build_shared_layer1(cfg)
+    ans_pos = n + 3
+
+    _set_routing(params, 1, 0, {ans_pos: list(range(2, n + 2))}, fallback=0, cfg=cfg)
+    _set_routing(params, 1, 1, {ans_pos: [0]}, fallback=1, cfg=cfg)
+    params["1.v"][0][slots.count, slots.match] = float(n)
+    params["1.v"][1][slots.s0, slots.tok_value] = torch.eye(m)
+
+    gate = float(n + 2)
+    u = 0
+    for s0_val in range(m):
+        for match_count in range(n + 1):
+            for offset, coef in ((1, 1.0), (0, -2.0), (-1, 1.0)):
+                params["1.mlp_in"][u, slots.count.start] = 1.0
+                params["1.mlp_in"][u, slots.s0.start + s0_val] = gate
+                params["1.mlp_b"][u] = offset - match_count - gate
+                params["1.mlp_out"][slots.out.start + (s0_val + match_count) % m, u] = coef
+                u += 1
+
+    return _set_readout(params, colon_at=n + 2, eos_at=n + 4, cfg=cfg)</code></pre>
 
         <hr>
 
         <div class="share-row">
           <span class="share-label">Share</span>
-          <a class="share-btn" target="_blank" rel="noopener" aria-label="Share on X" title="Share on X" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Faayushmanda.github.io%2Fresearch_blog%2Fhandcoded-programs-slides.html&amp;text=Hand-Coded%20Process%20and%20Outcome%20Programs%20in%20One%20Transformer">
+          <a class="share-btn" target="_blank" rel="noopener" aria-label="Share on X" title="Share on X" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Faayushmanda.github.io%2Fresearch_blog%2Fhandcoded-programs-slides.html&amp;text=Two%20Exact%20Programs%20in%20One%20Transformer%3A%20Step-by-Step%20vs.%20Direct-Answer%20Counting">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
           </a>
-          <a class="share-btn" target="_blank" rel="noopener" aria-label="Share on Bluesky" title="Share on Bluesky" href="https://bsky.app/intent/compose?text=Hand-Coded%20Process%20and%20Outcome%20Programs%20in%20One%20Transformer%20-%20https%3A%2F%2Faayushmanda.github.io%2Fresearch_blog%2Fhandcoded-programs-slides.html">
+          <a class="share-btn" target="_blank" rel="noopener" aria-label="Share on Bluesky" title="Share on Bluesky" href="https://bsky.app/intent/compose?text=Two%20Exact%20Programs%20in%20One%20Transformer%3A%20Step-by-Step%20vs.%20Direct-Answer%20Counting%20-%20https%3A%2F%2Faayushmanda.github.io%2Fresearch_blog%2Fhandcoded-programs-slides.html">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8c-1.5-3-5-5.5-7-4.5-1 3 .5 7 3 8.5-2.5 0-5 1-5 3s2.5 3.5 5 2.5c1-1 2.5-3 4-6 1.5 3 3 5 4 6 2.5 1 5-.5 5-2.5s-2.5-3-5-3c2.5-1.5 4-5.5 3-8.5-2-1-5.5 1.5-7 4.5Z"/></svg>
           </a>
-          <a class="share-btn" target="_blank" rel="noopener" aria-label="Share on Reddit" title="Share on Reddit" href="https://www.reddit.com/submit?url=https%3A%2F%2Faayushmanda.github.io%2Fresearch_blog%2Fhandcoded-programs-slides.html&amp;title=Hand-Coded%20Process%20and%20Outcome%20Programs%20in%20One%20Transformer">
+          <a class="share-btn" target="_blank" rel="noopener" aria-label="Share on Reddit" title="Share on Reddit" href="https://www.reddit.com/submit?url=https%3A%2F%2Faayushmanda.github.io%2Fresearch_blog%2Fhandcoded-programs-slides.html&amp;title=Two%20Exact%20Programs%20in%20One%20Transformer%3A%20Step-by-Step%20vs.%20Direct-Answer%20Counting">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
           </a>
         </div>
       </article>
     </main>
-    <script src="/assets/handcoded-slides.js?v=18" defer></script>
+    <script src="/assets/handcoded-slides.js?v=19" defer></script>
     <script src="/assets/theme-toggle.js?v=10" defer></script>
     <script src="/assets/back-to-top.js?v=10" defer></script>
   </body>

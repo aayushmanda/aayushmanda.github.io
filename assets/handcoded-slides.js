@@ -1,7 +1,8 @@
-/* Live figures for the hand-coded process and outcome slides.
-   The model section is a line-by-line port of lettertrace.py (count task, block layout):
-   same residual slots, same weights, same forward pass. Every number drawn below comes
-   from running that forward pass in the browser. */
+/* Live interactive figures for "Two Exact Programs in One Transformer".
+   Implements the shared normalization-free two-layer causal Transformer and both exact
+   hand-coded executors (step-by-step and direct-answer) in plain JavaScript so every
+   figure, attention map, MLP activation, logit margin, and matrix product is computed
+   live in the browser. */
 (function () {
   "use strict";
 
@@ -32,21 +33,21 @@
   }
 
   // Head h of block b: position i attends to table[i] (a list means uniform), else to fallback.
-  function route(p, b, h, table, fallback) {
+  function route(p, b, h, table, fallback, scale = C) {
     const blk = p.blocks[b];
     for (let d = 0; d < P; d++) blk.k[h][d][at("POS", d)] = 1;
     for (let i = 0; i < P; i++) {
-      for (const j of table[i] || [fallback]) blk.q[h][j][at("POS", i)] = C;
+      for (const j of table[i] || [fallback]) blk.q[h][j][at("POS", i)] = scale;
     }
   }
 
-  function base(letters) {
+  function base(letters, scale = C) {
     const p = zeroParams(), b0 = p.blocks[0], table = {};
     for (let a = 0; a < A; a++) p.wte[a][at("TL", a)] = 1;
     for (let v = 0; v < V; v++) p.wte[A + v][at("TV", v)] = 1;
     for (let i = 0; i < P; i++) p.wpe[i][at("POS", i)] = 1;
     for (const i of letters) table[i] = [1];
-    route(p, 0, 0, table, 0);
+    route(p, 0, 0, table, 0, scale);
     for (let a = 0; a < A; a++) {
       b0.v[0][at("QRY", a)][at("TL", a)] = 1;
       b0.win[a][at("TL", a)] = 1;
@@ -64,16 +65,17 @@
     return p;
   }
 
-  function processSolution() {
-    const p = base(range(1, N + 1).map((t) => 1 + t)), b1 = p.blocks[1], last = 2 * N + 2;
+  function processSolution(gap = GAP) {
+    const sc = gap * Math.sqrt(P);
+    const p = base(range(1, N + 1).map((t) => 1 + t), sc), b1 = p.blocks[1], last = 2 * N + 2;
     const prev = {}, mark = {}, answer = { [last + 1]: [last] };
     for (let t = 1; t <= N; t++) {
       prev[N + 1 + t] = [t === 1 ? 0 : N + 1 + t];
       mark[N + 1 + t] = [1 + t];
     }
-    route(p, 1, 0, prev, 1);
-    route(p, 1, 1, mark, 0);
-    route(p, 1, 2, answer, 1);
+    route(p, 1, 0, prev, 1, sc);
+    route(p, 1, 1, mark, 0, sc);
+    route(p, 1, 2, answer, 1, sc);
     for (let v = 0; v < V; v++) {
       b1.v[0][at("PREV", v)][at("TV", v)] = 1;
       b1.v[2][at("OUT", v)][at("TV", v)] = 1;
@@ -92,10 +94,11 @@
     return readout(p, last, last + 2);
   }
 
-  function outcomeSolution() {
-    const p = base(range(2, N + 2)), b1 = p.blocks[1], ans = N + 3;
-    route(p, 1, 0, { [ans]: range(2, N + 2) }, 0);
-    route(p, 1, 1, { [ans]: [0] }, 1);
+  function outcomeSolution(gap = GAP) {
+    const sc = gap * Math.sqrt(P);
+    const p = base(range(2, N + 2), sc), b1 = p.blocks[1], ans = N + 3;
+    route(p, 1, 0, { [ans]: range(2, N + 2) }, 0, sc);
+    route(p, 1, 1, { [ans]: [0] }, 1, sc);
     b1.v[0][at("CNT")][at("MATCH")] = N;
     for (let v = 0; v < V; v++) b1.v[1][at("S0", v)][at("TV", v)] = 1;
     const gate = N + 2;
@@ -195,7 +198,7 @@
 
   // ------------------------------------------------------------------ drawing helpers
   const NS = "http://www.w3.org/2000/svg";
-  const BLUE = "#1d4ed8", ORANGE = "#c2410c", GRAY = "#6b7280", GREEN = "#15803d", INK = "#1f2937";
+  const BLUE = "#1d5fd6", ORANGE = "#d95f02", GRAY = "#5b6472", GREEN = "#0f766e", INK = "#111318";
   const LETTERS = "abcdefghij";
   const SUB = "₀₁₂₃₄₅₆₇₈₉", SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹";
   const sub = (n) => String(n).replace(/\d/g, (d) => SUB[d]);
@@ -311,9 +314,9 @@
     });
   }
 
-  const ORANGE_TOK = { fill: "#ffedd5", stroke: ORANGE };
-  const BLUE_HI = { fill: "#eff6ff", stroke: BLUE, sw: 3 };
-  const ORANGE_HI = { fill: "#ffedd5", stroke: ORANGE, sw: 2.5 };
+  const ORANGE_TOK = { fill: "#fff3e6", stroke: ORANGE };
+  const BLUE_HI = { fill: "#ebf2ff", stroke: BLUE, sw: 2.8 };
+  const ORANGE_HI = { fill: "#fff3e6", stroke: ORANGE, sw: 2.4 };
 
   // ------------------------------------------------------------------ slide 1: rows
   function fig1() {
@@ -1568,13 +1571,152 @@
     return [fig, info];
   }
 
+  // ------------------------------------------------------------------ finite-B & perturbation lab
+  const ROB = { gap: 16, sigma: 0 };
+  const ROB_GAPS = [2, 4, 6, 8, 12, 16];
+  const ROB_SIGMAS = [0, 0.0005, 0.002, 0.005, 0.015, 0.04];
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function perturbParams(baseParams, sigma, seed) {
+    if (!sigma) return baseParams;
+    const rng = mulberry32(seed);
+    const gauss = () => {
+      const u1 = Math.max(1e-12, rng()), u2 = rng();
+      return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2) * sigma;
+    };
+    const add2 = (m) => m.map((r) => Float64Array.from(r, (v) => v + gauss()));
+    const add1 = (v) => Float64Array.from(v, (x) => x + gauss());
+    return {
+      wte: add2(baseParams.wte),
+      wpe: add2(baseParams.wpe),
+      readout: add2(baseParams.readout),
+      blocks: baseParams.blocks.map((blk) => ({
+        q: blk.q.map(add2),
+        k: blk.k.map(add2),
+        v: blk.v.map(add2),
+        win: add2(blk.win),
+        bin: add1(blk.bin),
+        wout: add2(blk.wout),
+      })),
+    };
+  }
+
+  const ROB_SUITE = (() => {
+    const rng = mulberry32(2026);
+    const list = [];
+    for (let i = 0; i < 24; i++) {
+      const s0 = i % M, q = Math.floor(rng() * A);
+      const word = range(0, N).map(() => Math.floor(rng() * A));
+      const states = [];
+      let s = s0;
+      for (const ch of word) { s = (s + (ch === q ? 1 : 0)) % M; states.push(s); }
+      const prompt = [A + s0, q, ...word, SEP];
+      const tail = [COLON, A + states[N - 1], EOS];
+      list.push({
+        prompt,
+        goldStep: [...states.map((v) => A + v), ...tail],
+        goldOut: tail,
+      });
+    }
+    return list;
+  })();
+
+  function evalSuite(params, mode) {
+    let hits = 0, minMargin = Infinity;
+    for (const ex of ROB_SUITE) {
+      const gold = mode === "process" ? ex.goldStep : ex.goldOut;
+      const ids = ex.prompt.slice();
+      let ok = true;
+      for (let s = 0; s < gold.length; s++) {
+        const lg = forward(params, ids).logits[ids.length - 1];
+        const pred = argmax(lg), gtok = gold[s];
+        let ru = -Infinity;
+        for (let v = 0; v < VOCAB; v++) if (v !== gtok && lg[v] > ru) ru = lg[v];
+        const margin = lg[gtok] - ru;
+        if (margin < minMargin) minMargin = margin;
+        if (pred !== gtok) ok = false;
+        ids.push(pred);
+      }
+      if (ok) hits++;
+    }
+    return { acc: hits / ROB_SUITE.length, minMargin };
+  }
+
+  function robCtl() {
+    const set = (k, v) => { ROB[k] = v; refresh(["robctl", "robfig"]); };
+    return [
+      el("span", "lbl", "Inverse temp B"),
+      ...ROB_GAPS.map((g) => btn(String(g), ROB.gap === g, () => set("gap", g))),
+      el("span", "mx-break"),
+      el("span", "lbl", "Weight noise σ"),
+      ...ROB_SIGMAS.map((s) => btn(s === 0 ? "0" : String(s), ROB.sigma === s, () => set("sigma", s))),
+    ];
+  }
+
+  function robFig() {
+    const pStep = perturbParams(processSolution(ROB.gap), ROB.sigma, 7001);
+    const pOut = perturbParams(outcomeSolution(ROB.gap), ROB.sigma, 7001);
+    const rStep = evalSuite(pStep, "process");
+    const rOut = evalSuite(pOut, "outcome");
+    const delta = (P - 1) * Math.exp(-ROB.gap);
+    const svg = newSvg(860, 210);
+    const xL = 175, barW = 520, scaleX = (v) => xL + Math.max(0, Math.min(22, v + 2)) / 22 * barW;
+    const xZero = scaleX(0), xBound = scaleX(19);
+
+    text(svg, 16, 24, `Live evaluation across 24 random prompts (n = ${N}, m = ${M}, B = ${ROB.gap}, σ = ${ROB.sigma})`,
+         { size: 14, weight: 700, fill: INK });
+    text(svg, 844, 24, `per-head leakage δ = (dₖ−1)e⁻ᴮ = ${delta < 1e-3 ? delta.toExponential(2) : delta.toFixed(4)}`,
+         { size: 12.5, fill: GRAY, anchor: "end" });
+
+    // Axis & guide lines
+    node("line", { x1: xL, y1: 170, x2: xL + barW, y2: 170, stroke: "#94a3b8", "stroke-width": 1.2 }, svg);
+    for (const tick of [-2, 0, 5, 10, 15, 19, 20]) {
+      const tx = scaleX(tick);
+      node("line", { x1: tx, y1: 48, x2: tx, y2: 170,
+                     stroke: tick === 0 ? "#dc2626" : tick === 19 ? GREEN : "#e2e8f0",
+                     "stroke-width": tick === 0 || tick === 19 ? 1.4 : 1,
+                     "stroke-dasharray": tick === 19 ? "4 3" : tick === 0 ? "2 2" : undefined }, svg);
+      text(svg, tx, 186, String(tick), { size: 11, fill: tick === 0 ? "#dc2626" : tick === 19 ? GREEN : GRAY, anchor: "middle", weight: tick === 19 || tick === 0 ? 700 : 400 });
+    }
+    text(svg, xZero, 43, "decision boundary (0)", { size: 10.5, fill: "#dc2626", anchor: "middle", weight: 700 });
+    text(svg, xBound, 43, "certified bound (19)", { size: 10.5, fill: GREEN, anchor: "middle", weight: 700 });
+    text(svg, xL + barW / 2, 204, "Minimum logit margin over all supervised positions (true logit − runner-up)",
+         { size: 11.5, fill: GRAY, anchor: "middle" });
+
+    const rows = [
+      ["Step executor (θ*_step)", rStep, BLUE, 66],
+      ["Direct executor (θ*_out)", rOut, ORANGE, 118],
+    ];
+    for (const [label, res, col, y] of rows) {
+      text(svg, xL - 12, y + 20, label, { size: 13, weight: 700, fill: INK, anchor: "end" });
+      const x1 = Math.min(xZero, scaleX(res.minMargin)), x2 = Math.max(xZero, scaleX(res.minMargin));
+      const ok = res.minMargin > 0;
+      box(svg, x1, y, Math.max(3, x2 - x1), 30, { rx: 4, fill: ok ? col : "#dc2626", stroke: "none" });
+      const pct = Math.round(res.acc * 100);
+      const stat = `${pct}% exact · margin ${res.minMargin >= 0 ? "+" : ""}${res.minMargin.toFixed(2)}`;
+      text(svg, xL + barW + 14, y + 20, stat, { size: 13, weight: 700, fill: pct === 100 ? GREEN : "#dc2626" });
+    }
+    const fig = el("div", "fig");
+    fig.append(svg);
+    return fig;
+  }
+
   // ------------------------------------------------------------------ wiring
   const RENDER = {
     fig1, slots: figSlots, slotinfo: slotInfo, heads: headControls, fig4, fig5,
     ctl6, fig6, ctl7, fig7, ctl8, outputs, ctl8b, fig8, fillctl: fillCtl, fillfig: fillFig,
     mxctlp: () => mxCtl("process"), mxfigp: () => mxFig("process"), mxsidep: () => mxSide("process"),
     mxctlo: () => mxCtl("outcome"), mxfigo: () => mxFig("outcome"), mxsideo: () => mxSide("outcome"),
-    genctl: genCtl, genfig: genFig, geninfo: genInfo,
+    genctl: genCtl, genfig: genFig, geninfo: genInfo, robctl: robCtl, robfig: robFig,
   };
 
   function refresh(names) {

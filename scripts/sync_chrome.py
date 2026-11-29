@@ -22,7 +22,7 @@ VERSIONS = {
     "/assets/back-to-top.js": "10",
     "/assets/lorenz.js": "15",
     "/assets/slides.js": "9",
-    "/assets/handcoded-slides.js": "18",
+    "/assets/handcoded-slides.js": "19",
     "/assets/obfuscate.js": "10",
 }
 

@@ -6,11 +6,11 @@
     <atom:link href="https://aayushmanda.github.io/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Research notes and updates from Aayushman.</description>
     <item>
-      <title>Hand-Coded Process and Outcome Programs in One Transformer</title>
+      <title>Two Exact Programs in One Transformer: Step-by-Step vs. Direct-Answer Counting</title>
       <link>https://aayushmanda.github.io/research_blog/handcoded-programs-slides.html</link>
       <guid>https://aayushmanda.github.io/research_blog/handcoded-programs-slides.html</guid>
       <pubDate>Thu, 01 Oct 2026 00:00:00 +0000</pubDate>
-      <description>An interactive walkthrough of two exact transformer programs for modular letter counting written into the exact same two-block network: one step-by-step and one all-at-once, with live matrix-by-matrix execution in the browser.</description>
+      <description>A complete, reproducible walkthrough of two exact algorithms for modular letter counting—an iterative step-by-step executor and a single-shot direct-answer executor—written into one shared two-layer causal Transformer, with finite-temperature margin certification, interactive browser figures, and standalone PyTorch code.</description>
     </item>
     <item>
       <title>Grading With Evidence: A Multi-Agent Auto-Assessment System</title>
