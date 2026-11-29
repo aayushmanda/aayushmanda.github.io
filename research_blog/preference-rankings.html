@@ -3,20 +3,26 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
     <title>Preference Learning Does Not Learn the Ranking - Aayushman</title>
     <meta name="description" content="Class slides on Chen et al., NeurIPS 2024: why preference tuning often leaves the preferred answer ranked below the rejected one.">
     <meta name="robots" content="noindex, nofollow, noarchive">
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="alternate" type="application/rss+xml" title="Aayushman" href="/feed.xml">
     <script>
       try {
         var t = localStorage.getItem("theme");
-        if (t) document.documentElement.setAttribute("data-theme", t);
+        if (t === "dark" || t === "light") {
+          document.documentElement.setAttribute("data-theme", t);
+          document.querySelector('meta[name="color-scheme"]').content = t;
+        }
       } catch (e) {}
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/style.css?v=36">
+    <link rel="stylesheet" href="/css/style.css?v=37">
+    <link rel="stylesheet" href="/css/deck.css?v=37">
     <script>
       window.MathJax = {
         tex: {
@@ -30,19 +36,20 @@
     <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
   </head>
   <body>
+    <a class="skip-link visually-hidden" href="#main-content">Skip to content</a>
     <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
-    <nav class="site-nav" aria-label="Primary navigation">
+    <nav class="site-nav" aria-label="Primary">
       <a href="/">Home</a>
       <a href="/papers/">Papers</a>
       <a href="/teaching/">Academic Activities</a>
       <a href="/research_blog/" aria-current="page">Research Blog</a>
       <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+        <svg class="icon-sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="icon-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
       </button>
     </nav>
 
-    <main class="page">
+    <main class="page" id="main-content">
       <div class="tag-row">
         <span class="tag">Preference Learning</span>
         <span class="tag">Alignment</span>
@@ -51,7 +58,10 @@
       <h1 class="page-title tight">Preference Learning Does Not Learn the Ranking</h1>
 
       <div class="byline">
-        <img class="byline-avatar" src="/image/profile.jpg" alt="">
+        <picture>
+          <source srcset="/image/avatar.webp" type="image/webp">
+          <img class="byline-avatar" src="/image/avatar.jpg" alt="" width="42" height="42" decoding="async">
+        </picture>
         <div class="byline-info">
           <p class="byline-name">Lecture slides by <span class="authors">Aayushman</span></p>
           <p class="byline-sub">September 28, 2026 &middot; Chen et al., NeurIPS 2024</p>
@@ -100,7 +110,7 @@
   <section class="slide">
     <h2>Both sides of training sit under 60%</h2>
     <div class="anno">
-      <img class="paper-fig" src="/assets/pref-fig1.png" alt="Ranking accuracy of reference models and preference-tuned models.">
+      <img class="paper-fig" src="/assets/pref-fig1.png" alt="Ranking accuracy of reference models and preference-tuned models." width="1534" height="367" loading="lazy" fetchpriority="low" decoding="async">
     </div>
     <ul>
       <li>Almost every model, before and after preference tuning, lands left of 60%.</li>
@@ -112,7 +122,7 @@
   <section class="slide">
     <h2>Both sides of training sit under 60%</h2>
     <div class="anno">
-      <img class="paper-fig" src="/assets/pref-fig1.png" alt="Ranking accuracy of reference models and preference-tuned models.">
+      <img class="paper-fig" src="/assets/pref-fig1.png" alt="Ranking accuracy of reference models and preference-tuned models." width="1534" height="367" loading="lazy" fetchpriority="low" decoding="async">
       <svg class="marks" viewBox="0 0 1534 367" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         <rect x="588" y="176" width="150" height="50" rx="6" fill="rgba(29,78,216,0.10)" stroke="#1d4ed8" stroke-width="4"/>
         <rect x="1134" y="176" width="174" height="50" rx="6" fill="rgba(29,78,216,0.10)" stroke="#1d4ed8" stroke-width="4"/>
@@ -186,11 +196,11 @@
     <table class="slide-table">
       <thead>
         <tr>
-          <th>Model</th>
-          <th>Length-norm.</th>
-          <th>Ideal median</th>
-          <th>Raw</th>
-          <th>Ideal median</th>
+          <th scope="col">Model</th>
+          <th scope="col">Length-norm.</th>
+          <th scope="col">Ideal median</th>
+          <th scope="col">Raw</th>
+          <th scope="col">Ideal median</th>
         </tr>
       </thead>
       <tbody>
@@ -209,7 +219,7 @@
   <section class="slide">
     <h2>What causes the alignment gap?</h2>
     <div class="anno">
-      <img class="paper-fig" src="/assets/pref-fig2.png" alt="DPO loss, reward margin, and how many pairs flip during training.">
+      <img class="paper-fig" src="/assets/pref-fig2.png" alt="DPO loss, reward margin, and how many pairs flip during training." width="1534" height="463" loading="lazy" fetchpriority="low" decoding="async">
     </div>
     <ul>
       <li>Before the dashed line, the loss falls in every bucket, including pairs that stay wrong.</li>
@@ -221,7 +231,7 @@
   <section class="slide">
     <h2>What causes the alignment gap?</h2>
     <div class="anno">
-      <img class="paper-fig" src="/assets/pref-fig2.png" alt="DPO loss, reward margin, and how many pairs flip during training.">
+      <img class="paper-fig" src="/assets/pref-fig2.png" alt="DPO loss, reward margin, and how many pairs flip during training." width="1534" height="463" loading="lazy" fetchpriority="low" decoding="async">
       <svg class="marks" viewBox="0 0 1534 463" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         <defs>
           <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#1d4ed8"/></marker>
@@ -292,7 +302,7 @@
   <section class="slide">
     <h2>Why a ranking is hard to flip</h2>
     <div class="anno">
-      <img class="paper-fig" src="/assets/pref-fig3.png" alt="DPO loss against the reference log-ratio, colored by whether the ranking is correct.">
+      <img class="paper-fig" src="/assets/pref-fig3.png" alt="DPO loss against the reference log-ratio, colored by whether the ranking is correct." width="1478" height="380" loading="lazy" fetchpriority="low" decoding="async">
     </div>
     <ul>
       <li>Blue points, the correct rankings, sit where the reference already preferred \(y_w\).</li>
@@ -304,7 +314,7 @@
   <section class="slide">
     <h2>Why a ranking is hard to flip</h2>
     <div class="anno">
-      <img class="paper-fig" src="/assets/pref-fig3.png" alt="DPO loss against the reference log-ratio, colored by whether the ranking is correct.">
+      <img class="paper-fig" src="/assets/pref-fig3.png" alt="DPO loss against the reference log-ratio, colored by whether the ranking is correct." width="1478" height="380" loading="lazy" fetchpriority="low" decoding="async">
       <svg class="marks" viewBox="0 0 1478 380" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         <defs>
           <marker id="arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#1d4ed8"/></marker>
@@ -324,7 +334,7 @@
   <section class="slide">
     <h2>Win rate follows the ranking only nearby</h2>
     <div class="anno">
-      <img class="paper-fig" src="/assets/pref-fig4.png" alt="Ranking accuracy and win rate versus distance from the reference.">
+      <img class="paper-fig" src="/assets/pref-fig4.png" alt="Ranking accuracy and win rate versus distance from the reference." width="1478" height="334" loading="lazy" fetchpriority="low" decoding="async">
     </div>
     <ul>
       <li>While \(\lVert \theta - \theta_{\mathrm{ref}} \rVert\) is small, ranking accuracy and win rate rise together.</li>
@@ -336,7 +346,7 @@
   <section class="slide">
     <h2>Win rate follows the ranking only nearby</h2>
     <div class="anno">
-      <img class="paper-fig" src="/assets/pref-fig4.png" alt="Ranking accuracy and win rate versus distance from the reference.">
+      <img class="paper-fig" src="/assets/pref-fig4.png" alt="Ranking accuracy and win rate versus distance from the reference." width="1478" height="334" loading="lazy" fetchpriority="low" decoding="async">
       <svg class="marks" viewBox="0 0 1478 334" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         <rect x="280" y="46" width="117" height="212" rx="6" fill="rgba(29,78,216,0.10)" stroke="#1d4ed8" stroke-width="4"/>
         <rect x="401" y="46" width="198" height="212" rx="6" fill="rgba(217,119,6,0.12)" stroke="#b45309" stroke-width="4"/>
@@ -378,13 +388,13 @@
 </div>
       </article>
     </main>
-    <script src="/assets/slides.js?v=8" defer></script>
+    <script src="/assets/slides.js?v=9" defer></script>
     <script>
       document.addEventListener("DOMContentLoaded", function () {
         if (window.initSlides) window.initSlides(document);
       });
     </script>
-    <script src="/assets/theme-toggle.js?v=9" defer></script>
-    <script src="/assets/back-to-top.js?v=9" defer></script>
+    <script src="/assets/theme-toggle.js?v=10" defer></script>
+    <script src="/assets/back-to-top.js?v=10" defer></script>
   </body>
 </html>

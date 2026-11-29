@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
     <title>Hand-Coded Process and Outcome Programs in One Transformer - Aayushman</title>
     <meta name="description" content="An interactive walkthrough of two exact hand-coded programs for modular letter counting written into the exact same two-block causal Transformer: token and slot encodings, attention pointers, ReLU gates and triangle bumps, and live matrix-by-matrix execution.">
     <meta property="og:type" content="article">
@@ -15,16 +16,20 @@
     <meta name="twitter:description" content="Two exact programs for modular letter counting—one step-by-step, one all-at-once—written into the exact same two-block Transformer and computed live in the browser.">
     <meta name="twitter:image" content="https://aayushmanda.github.io/image/profile.jpg">
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="alternate" type="application/rss+xml" title="Aayushman" href="/feed.xml">
     <script>
       try {
         var t = localStorage.getItem("theme");
-        if (t) document.documentElement.setAttribute("data-theme", t);
+        if (t === "dark" || t === "light") {
+          document.documentElement.setAttribute("data-theme", t);
+          document.querySelector('meta[name="color-scheme"]').content = t;
+        }
       } catch (e) {}
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/style.css?v=35">
+    <link rel="stylesheet" href="/css/style.css?v=37">
     <style>
       /* Allow wide interactive cards to span the full .page container (920px) while prose stays 42rem */
       .hc-wide {
@@ -37,6 +42,7 @@
         }
       }
       .hc-card {
+        color-scheme: light;
         padding: 1rem 1.15rem 0.9rem;
         border: 1px solid #dbeafe;
         border-radius: 8px;
@@ -202,12 +208,30 @@
       .idea {
         border-left: 4px solid #c2410c;
         background: #fff7ed;
-        color: #1f2937;
+        color: var(--fg);
       }
       .gen {
         border-left: 4px solid #1d4ed8;
         background: #eff6ff;
-        color: #1f2937;
+        color: var(--fg);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) .idea {
+          border-left-color: #fb923c;
+          background: #2a1d14;
+        }
+        :root:not([data-theme="light"]) .gen {
+          border-left-color: #60a5fa;
+          background: #172030;
+        }
+      }
+      :root[data-theme="dark"] .idea {
+        border-left-color: #fb923c;
+        background: #2a1d14;
+      }
+      :root[data-theme="dark"] .gen {
+        border-left-color: #60a5fa;
+        background: #172030;
       }
       .tag-ex,
       .tag-gen {
@@ -407,19 +431,20 @@
     <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
   </head>
   <body>
+    <a class="skip-link visually-hidden" href="#main-content">Skip to content</a>
     <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
-    <nav class="site-nav" aria-label="Primary navigation">
+    <nav class="site-nav" aria-label="Primary">
       <a href="/">Home</a>
       <a href="/papers/">Papers</a>
       <a href="/teaching/">Academic Activities</a>
       <a href="/research_blog/" aria-current="page">Research Blog</a>
       <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+        <svg class="icon-sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="icon-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
       </button>
     </nav>
 
-    <main class="page">
+    <main class="page" id="main-content">
       <div class="tag-row">
         <span class="tag">Transformers</span>
         <span class="tag">Process Supervision</span>
@@ -428,20 +453,23 @@
       <h1 class="page-title tight">Hand-Coded Process and Outcome Programs in One Transformer</h1>
 
       <div class="byline">
-        <img class="byline-avatar" src="/image/profile.jpg" alt="">
+        <picture>
+          <source srcset="/image/avatar.webp" type="image/webp">
+          <img class="byline-avatar" src="/image/avatar.jpg" alt="" width="42" height="42" decoding="async">
+        </picture>
         <div class="byline-info">
           <p class="byline-name">By <span class="authors">Aayushman</span></p>
           <p class="byline-sub">October 1, 2026 &middot; IIT Madras &middot; Interactive note &middot; 14 min read</p>
         </div>
         <div class="share-row">
           <a class="share-btn" target="_blank" rel="noopener" aria-label="Share on X" title="Share on X" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Faayushmanda.github.io%2Fresearch_blog%2Fhandcoded-programs-slides.html&amp;text=Hand-Coded%20Process%20and%20Outcome%20Programs%20in%20One%20Transformer">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
           </a>
           <a class="share-btn" target="_blank" rel="noopener" aria-label="Share on Bluesky" title="Share on Bluesky" href="https://bsky.app/intent/compose?text=Hand-Coded%20Process%20and%20Outcome%20Programs%20in%20One%20Transformer%20-%20https%3A%2F%2Faayushmanda.github.io%2Fresearch_blog%2Fhandcoded-programs-slides.html">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8c-1.5-3-5-5.5-7-4.5-1 3 .5 7 3 8.5-2.5 0-5 1-5 3s2.5 3.5 5 2.5c1-1 2.5-3 4-6 1.5 3 3 5 4 6 2.5 1 5-.5 5-2.5s-2.5-3-5-3c2.5-1.5 4-5.5 3-8.5-2-1-5.5 1.5-7 4.5Z"/></svg>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8c-1.5-3-5-5.5-7-4.5-1 3 .5 7 3 8.5-2.5 0-5 1-5 3s2.5 3.5 5 2.5c1-1 2.5-3 4-6 1.5 3 3 5 4 6 2.5 1 5-.5 5-2.5s-2.5-3-5-3c2.5-1.5 4-5.5 3-8.5-2-1-5.5 1.5-7 4.5Z"/></svg>
           </a>
           <a class="share-btn" target="_blank" rel="noopener" aria-label="Share on Reddit" title="Share on Reddit" href="https://www.reddit.com/submit?url=https%3A%2F%2Faayushmanda.github.io%2Fresearch_blog%2Fhandcoded-programs-slides.html&amp;title=Hand-Coded%20Process%20and%20Outcome%20Programs%20in%20One%20Transformer">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
           </a>
         </div>
       </div>
@@ -493,7 +521,7 @@
           <table>
             <caption><strong>Table 1.</strong> Gold trace on the running example ($s_0 = 1,\ q = \mathtt{a},\ w = \mathtt{b\,a\,d\,a},\ m = 2$).</caption>
             <thead>
-              <tr><th>Step $t$</th><th class="num">0</th><th class="num">1</th><th class="num">2</th><th class="num">3</th><th class="num">4</th></tr>
+              <tr><th scope="col">Step $t$</th><th scope="col" class="num">0</th><th scope="col" class="num">1</th><th scope="col" class="num">2</th><th scope="col" class="num">3</th><th scope="col" class="num">4</th></tr>
             </thead>
             <tbody>
               <tr><td>Letter $w_t$</td><td class="num">&mdash;</td><td class="num"><code>b</code></td><td class="num"><code>a</code></td><td class="num"><code>d</code></td><td class="num"><code>a</code></td></tr>
@@ -585,7 +613,7 @@
           <table>
             <caption><strong>Table 2.</strong> Architectural symbols, dimensions on the running example ($n = 4$), and default training sizes ($n = 12$).</caption>
             <thead>
-              <tr><th>Symbol / Matrix</th><th>Meaning / Shape</th><th class="num">Example ($n=4$)</th><th class="num">Default ($n=12$)</th></tr>
+              <tr><th scope="col">Symbol / Matrix</th><th scope="col">Meaning / Shape</th><th scope="col" class="num">Example ($n=4$)</th><th scope="col" class="num">Default ($n=12$)</th></tr>
             </thead>
             <tbody>
               <tr><td>$A,\ n,\ m$</td><td>Alphabet size, word length, modulus</td><td class="num">4, 4, 2</td><td class="num">4, 12, 2</td></tr>
@@ -634,7 +662,7 @@
           <table>
             <caption><strong>Table 3.</strong> Directory of all 10 residual stream slots, their dimensions, who writes them, and which positions use them.</caption>
             <thead>
-              <tr><th>Slot</th><th>Coordinates ($n=4$)</th><th>Size</th><th>Written by</th><th>Active rows &amp; role</th></tr>
+              <tr><th scope="col">Slot</th><th scope="col">Coordinates ($n=4$)</th><th scope="col">Size</th><th scope="col">Written by</th><th scope="col">Active rows &amp; role</th></tr>
             </thead>
             <tbody>
               <tr><td><span class="reg">TL</span></td><td>$0\text{--}3$</td><td>$A = 4$</td><td>$E_{\mathrm{tok}}$</td><td>Letter tokens ($q$ at row $1$, $w_1\dots w_n$ at rows $2\dots n+1$): one-hot letter $e_a$</td></tr>
@@ -771,7 +799,7 @@
           <table>
             <caption><strong>Table 4.</strong> Why three ReLUs with weights $(+1, -2, +1)$ isolate a single integer count $x = c'$.</caption>
             <thead>
-              <tr><th>Actual count $x$</th><th class="num">$\operatorname{ReLU}(x - c' + 1)$</th><th class="num">$\operatorname{ReLU}(x - c')$</th><th class="num">$\operatorname{ReLU}(x - c' - 1)$</th><th class="num">$\beta_{c'}(x) = r_+ - 2r_0 + r_-$</th></tr>
+              <tr><th scope="col">Actual count $x$</th><th scope="col" class="num">$\operatorname{ReLU}(x - c' + 1)$</th><th scope="col" class="num">$\operatorname{ReLU}(x - c')$</th><th scope="col" class="num">$\operatorname{ReLU}(x - c' - 1)$</th><th scope="col" class="num">$\beta_{c'}(x) = r_+ - 2r_0 + r_-$</th></tr>
             </thead>
             <tbody>
               <tr><td>$x \le c' - 1$ (below $c'$)</td><td class="num">$0$</td><td class="num">$0$</td><td class="num">$0$</td><td class="num">$0$</td></tr>
@@ -897,7 +925,7 @@
           <table>
             <caption><strong>Table 5.</strong> Exact comparison between the hand-coded Process and Outcome programs inside the shared two-block Transformer.</caption>
             <thead>
-              <tr><th>Property</th><th>Process Program</th><th>Outcome Program</th></tr>
+              <tr><th scope="col">Property</th><th scope="col">Process Program</th><th scope="col">Outcome Program</th></tr>
             </thead>
             <tbody>
               <tr><td>Embeddings ($E_{\mathrm{tok}}, E_{\mathrm{pos}}$) &amp; Block 0</td><td colspan="2">Identical weights (0 parameter entries differ; both compute $\text{MATCH}_t = \mathbf{1}[w_t = q]$)</td></tr>
@@ -921,19 +949,19 @@
         <div class="share-row">
           <span class="share-label">Share</span>
           <a class="share-btn" target="_blank" rel="noopener" aria-label="Share on X" title="Share on X" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Faayushmanda.github.io%2Fresearch_blog%2Fhandcoded-programs-slides.html&amp;text=Hand-Coded%20Process%20and%20Outcome%20Programs%20in%20One%20Transformer">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
           </a>
           <a class="share-btn" target="_blank" rel="noopener" aria-label="Share on Bluesky" title="Share on Bluesky" href="https://bsky.app/intent/compose?text=Hand-Coded%20Process%20and%20Outcome%20Programs%20in%20One%20Transformer%20-%20https%3A%2F%2Faayushmanda.github.io%2Fresearch_blog%2Fhandcoded-programs-slides.html">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8c-1.5-3-5-5.5-7-4.5-1 3 .5 7 3 8.5-2.5 0-5 1-5 3s2.5 3.5 5 2.5c1-1 2.5-3 4-6 1.5 3 3 5 4 6 2.5 1 5-.5 5-2.5s-2.5-3-5-3c2.5-1.5 4-5.5 3-8.5-2-1-5.5 1.5-7 4.5Z"/></svg>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8c-1.5-3-5-5.5-7-4.5-1 3 .5 7 3 8.5-2.5 0-5 1-5 3s2.5 3.5 5 2.5c1-1 2.5-3 4-6 1.5 3 3 5 4 6 2.5 1 5-.5 5-2.5s-2.5-3-5-3c2.5-1.5 4-5.5 3-8.5-2-1-5.5 1.5-7 4.5Z"/></svg>
           </a>
           <a class="share-btn" target="_blank" rel="noopener" aria-label="Share on Reddit" title="Share on Reddit" href="https://www.reddit.com/submit?url=https%3A%2F%2Faayushmanda.github.io%2Fresearch_blog%2Fhandcoded-programs-slides.html&amp;title=Hand-Coded%20Process%20and%20Outcome%20Programs%20in%20One%20Transformer">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
           </a>
         </div>
       </article>
     </main>
     <script src="/assets/handcoded-slides.js?v=16" defer></script>
-    <script src="/assets/theme-toggle.js?v=9" defer></script>
-    <script src="/assets/back-to-top.js?v=9" defer></script>
+    <script src="/assets/theme-toggle.js?v=10" defer></script>
+    <script src="/assets/back-to-top.js?v=10" defer></script>
   </body>
 </html>

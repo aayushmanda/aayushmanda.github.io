@@ -1,9 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Aayushman</title>
     <link>https://aayushmanda.github.io/</link>
+    <atom:link href="https://aayushmanda.github.io/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Research notes and updates from Aayushman.</description>
+    <item>
+      <title>Hand-Coded Process and Outcome Programs in One Transformer</title>
+      <link>https://aayushmanda.github.io/research_blog/handcoded-programs-slides.html</link>
+      <guid>https://aayushmanda.github.io/research_blog/handcoded-programs-slides.html</guid>
+      <pubDate>Thu, 01 Oct 2026 00:00:00 +0000</pubDate>
+      <description>An interactive walkthrough of two exact transformer programs for modular letter counting written into the exact same two-block network: one step-by-step and one all-at-once, with live matrix-by-matrix execution in the browser.</description>
+    </item>
     <item>
       <title>Grading With Evidence: A Multi-Agent Auto-Assessment System</title>
       <link>https://aayushmanda.github.io/research_blog/auto-assessment-agent.html</link>

@@ -63,7 +63,10 @@
         }
       }
       var last = shown && groups[shown - 1][groups[shown - 1].length - 1];
-      if (last) last.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      if (last) {
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        last.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+      }
       return groups.length;
     }
 

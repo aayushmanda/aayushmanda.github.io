@@ -3,8 +3,9 @@
   if (!canvas) return;
 
   var ctx = canvas.getContext("2d");
-  var dpr = Math.max(1, window.devicePixelRatio || 1);
-  var supersample = 4;
+  if (!ctx) return;
+
+  var dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
   var x = 0.01;
   var y = 0;
   var z = 0;
@@ -19,30 +20,34 @@
   var minAlpha = 0.06;
   var maxAlpha = 0.62;
   var trail = [];
+  var rafId = null;
 
   var accentColor = "#c8500e";
-  var isDarkTheme = false;
+  var darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  var motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function refreshTheme() {
-    isDarkTheme = document.documentElement.getAttribute("data-theme")
+    var isDark = document.documentElement.getAttribute("data-theme")
       ? document.documentElement.getAttribute("data-theme") === "dark"
-      : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      : darkQuery.matches;
     var value = getComputedStyle(document.documentElement).getPropertyValue("--accent");
-    accentColor = value ? value.trim() : isDarkTheme ? "#ff9752" : "#c8500e";
+    accentColor = value ? value.trim() : isDark ? "#ff9752" : "#c8500e";
+    if (!rafId) draw();
   }
 
   function resize() {
     var rect = canvas.getBoundingClientRect();
-    var scale = dpr * supersample;
-    canvas.width = Math.max(1, Math.floor(rect.width * scale));
-    canvas.height = Math.max(1, Math.floor(rect.height * scale));
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
+    draw();
   }
 
-  function step() {
-    for (var i = 0; i < stepsPerFrame; i += 1) {
+  function integrate(count) {
+    for (var i = 0; i < count; i += 1) {
       var dx = sigma * (y - x);
       var dy = x * (rho - z) - y;
       var dz = x * y - beta * z;
@@ -66,6 +71,7 @@
 
   function draw() {
     var rect = canvas.getBoundingClientRect();
+    if (rect.width < 1 || rect.height < 1) return;
     ctx.clearRect(0, 0, rect.width, rect.height);
     if (trail.length < 2) return;
 
@@ -93,20 +99,42 @@
     ctx.globalAlpha = 1;
   }
 
-  function animate() {
-    step();
+  function tick() {
+    rafId = null;
+    if (document.hidden || motionQuery.matches) return;
+    integrate(stepsPerFrame);
     draw();
-    window.requestAnimationFrame(animate);
+    rafId = window.requestAnimationFrame(tick);
+  }
+
+  function syncAnimation() {
+    if (motionQuery.matches || document.hidden) {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      if (trail.length < trailMax) {
+        integrate(trailMax - trail.length);
+      }
+      draw();
+      return;
+    }
+    if (rafId === null) {
+      rafId = window.requestAnimationFrame(tick);
+    }
   }
 
   refreshTheme();
   resize();
-  animate();
+  syncAnimation();
+
   window.addEventListener("resize", resize);
   if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
   window.addEventListener("themechange", refreshTheme);
+  document.addEventListener("visibilitychange", syncAnimation);
   try {
-    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", refreshTheme);
+    darkQuery.addEventListener("change", refreshTheme);
+    motionQuery.addEventListener("change", syncAnimation);
   } catch (e) {}
 })();

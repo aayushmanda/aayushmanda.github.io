@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
     <title>Research Blog - Aayushman</title>
     <meta name="description" content="Research writing by Aayushman on machine learning, privacy, and optimization.">
     <meta property="og:type" content="website">
@@ -15,30 +16,35 @@
     <meta name="twitter:description" content="Research writing by Aayushman on machine learning, privacy, and optimization.">
     <meta name="twitter:image" content="https://aayushmanda.github.io/image/profile.jpg">
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="alternate" type="application/rss+xml" title="Aayushman" href="/feed.xml">
     <script>
       try {
         var t = localStorage.getItem("theme");
-        if (t) document.documentElement.setAttribute("data-theme", t);
+        if (t === "dark" || t === "light") {
+          document.documentElement.setAttribute("data-theme", t);
+          document.querySelector('meta[name="color-scheme"]').content = t;
+        }
       } catch (e) {}
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/style.css?v=25">
+    <link rel="stylesheet" href="/css/style.css?v=37">
   </head>
   <body>
-    <nav class="site-nav" aria-label="Primary navigation">
+    <a class="skip-link visually-hidden" href="#main-content">Skip to content</a>
+    <nav class="site-nav" aria-label="Primary">
       <a href="/">Home</a>
       <a href="/papers/">Papers</a>
       <a href="/teaching/">Academic Activities</a>
       <a href="/research_blog/" aria-current="page">Research Blog</a>
       <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+        <svg class="icon-sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="icon-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
       </button>
     </nav>
 
-    <main class="page">
+    <main class="page" id="main-content">
       <h1 class="page-title">Research Blog</h1>
 
       <div class="content">
@@ -66,7 +72,7 @@
             <span class="tag">Transformers</span>
             <span class="tag">Learning Theory</span>
           </div>
-          <p class="meta">September 12, 2026 &middot; updated October 4, 2026 &middot; Password protected</p>
+          <p class="meta">September 12, 2026 &middot; updated October 27, 2026 &middot; Password protected</p>
           <p>
             A walkthrough of why a correct final answer gives a fresh network almost nothing to learn from on a long computation, why showing each step fixes that, and what is proved versus measured. The proofs are there if you want the mathematics.
           </p>
@@ -141,7 +147,7 @@
         </article>
       </div>
     </main>
-    <script src="/assets/theme-toggle.js?v=9" defer></script>
-    <script src="/assets/back-to-top.js?v=9" defer></script>
+    <script src="/assets/theme-toggle.js?v=10" defer></script>
+    <script src="/assets/back-to-top.js?v=10" defer></script>
   </body>
 </html>
