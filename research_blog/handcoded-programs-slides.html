@@ -685,8 +685,26 @@
         </div>
 
         <p>
-          The live figure below shows both sequences side by side for our running browser example ($A = 4, n = 4, m = 2$, initially $s_0 = 1, w^\star = \mathtt{a}, w = \mathtt{bada}$, which has two matches so $s_4 = (1 + 2) \bmod 2 = 1$). Notice how every interactive figure on this page updates automatically whenever you edit the prompt in the controls below or in <a href="#sec-playground">Section 8</a>.
+          The live figure below shows both sequences side by side for our running browser example ($A = 4, n = 4, m = 2$, initially $s_0 = 1, w^\star = \mathtt{a}, w = \mathtt{bada}$). Notice how every interactive figure on this page updates automatically whenever you edit the prompt in the controls below or in <a href="#sec-playground">Section 8</a>.
         </p>
+
+        <div class="callout warm">
+          <p>
+            <span class="callout-title">Worked Example in Plain Arithmetic</span>
+            Take $s_0 = 1$, query $w^\star = \mathtt{a}$, word $w = (\mathtt{b}, \mathtt{a}, \mathtt{d}, \mathtt{a})$, and modulus $m = 2$. Comparing each letter against $\mathtt{a}$ yields four match bits $(b_1, b_2, b_3, b_4) = (0, 1, 0, 1)$.
+          </p>
+          <p>
+            <strong>Step-by-step ($\theta^\star_{\mathrm{step}}$):</strong> start at $s_0 = 1$ and update one letter at a time:
+            $s_1 = (1+0)\bmod 2 = 1$,
+            $s_2 = (1+1)\bmod 2 = 0$,
+            $s_3 = (0+0)\bmod 2 = 0$,
+            $s_4 = (0+1)\bmod 2 = 1$,
+            then emit $\mathtt{:}\; 1\; \textsc{eos}$.
+          </p>
+          <p>
+            <strong>Direct-answer ($\theta^\star_{\mathrm{out}}$):</strong> skip intermediate states, sum all four bits at once ($c = 0+1+0+1 = 2$), compute $(s_0 + c)\bmod 2 = (1 + 2)\bmod 2 = 1$, and emit $\mathtt{:}\; 1\; \textsc{eos}$ immediately.
+          </p>
+        </div>
 
         <div class="hc-wide">
           <div class="hc-card">
@@ -698,8 +716,24 @@
         <!-- ============================================================ -->
         <h2 id="sec-arch">2. Shared Two-Layer Architecture &amp; 10-Slot Residual Map</h2>
 
+        <div class="callout">
+          <p>
+            <span class="callout-title">Core Intuition: How to Program a Transformer</span>
+            Before looking at weight matrices, keep three structural rules in mind—they completely determine the entire design:
+          </p>
+          <p>
+            <strong>1. Attention moves data horizontally; MLPs compute logic vertically.</strong> Attention can copy or average vectors from earlier positions, but it cannot compare two tokens for equality ($w_t = w^\star$) or compute modular arithmetic. An MLP can evaluate equality, AND/XOR gates, and lookup tables—but only on values that already sit inside the <em>same</em> position's vector.
+          </p>
+          <p>
+            <strong>2. Why two layers is the exact minimum.</strong> Counting matches requires two sequential rounds of "move then compute": <em>Layer 1</em> moves the query $w^\star$ onto each letter $w_t$ so the Layer 1 MLP can compute the match bit $b_t = \mathbf{1}[w_t = w^\star]$; <em>Layer 2</em> moves the resulting match bit(s) and state to the predicting position so the Layer 2 MLP can update the count modulo $m$.
+          </p>
+          <p>
+            <strong>3. Treat the residual stream as a 10-column spreadsheet.</strong> Because every sublayer <em>adds</em> to the residual vector ($h \leftarrow h + \Delta h$), we assign each intermediate variable its own orthogonal coordinate slice ("slot") and omit LayerNorm. Writing into a fresh blank column never overwrites or rescales any variable computed earlier.
+          </p>
+        </div>
+
         <p>
-          We use a <strong>normalization-free</strong> two-layer causal Transformer ($L = 2$ blocks, $H = 3$ heads per block, ReLU MLPs, no LayerNorm). Given a token sequence $x_0, \dots, x_{T-1} \in \mathcal{V}$ of length $T \le P := 2n + 6$, the initial residual state is $h_i^{(0)} = E_{\mathrm{tok}}[x_i] + E_{\mathrm{pos}}[i] \in \mathbb{R}^{d_{\mathrm{model}}}$. Each layer $\ell \in \{1, 2\}$ applies multi-head causal self-attention followed by a two-layer ReLU MLP:
+          Concretely, we use a <strong>normalization-free</strong> two-layer causal Transformer ($L = 2$ blocks, $H = 3$ heads per block, ReLU MLPs, no LayerNorm). Given a token sequence $x_0, \dots, x_{T-1} \in \mathcal{V}$ of length $T \le P := 2n + 6$, the initial residual state is $h_i^{(0)} = E_{\mathrm{tok}}[x_i] + E_{\mathrm{pos}}[i] \in \mathbb{R}^{d_{\mathrm{model}}}$. Each layer $\ell \in \{1, 2\}$ applies multi-head causal self-attention followed by a two-layer ReLU MLP:
         </p>
 
         <div class="eq-block">
@@ -792,7 +826,11 @@
         <h2 id="sec-routing">3. Position-Routing Primitive &amp; Shared Layer 1</h2>
 
         <p>
-          Every active attention head in both executors uses the exact same <strong>position-routing primitive</strong>. Fix the inverse temperature $B := \max\{16,\, 3\log(8(n+3))\}$ and query scale $C_Q := B\sqrt{d_k}$. To make position $i$ attend uniformly over a non-empty causal target set $\mathcal{I}(i) \subseteq \{0, \dots, i\}$, we set:
+          Because our prompt and continuation have fixed positional layouts, every active attention head in both programs only needs to route by <strong>position index</strong>: "position $i$ should read from the set of earlier positions $\mathcal{I}(i) \subseteq \{0, \dots, i\}$." Here is how to build an exact, general-purpose routing head in two lines of linear algebra.
+        </p>
+
+        <p>
+          Every token carries its own one-hot position ID $\mathrm{pos}_j = e_j \in \mathbb{R}^{d_k}$. Set $W_K$ to simply copy $\mathrm{pos}_j$ out unchanged ($W_K h_j = e_j$), and set $W_Q$ so that position $i$'s query vector is a binary checklist of its desired targets, scaled by $C_Q := B\sqrt{d_k}$ where $B := \max\{16,\, 3\log(8(n+3))\}$:
         </p>
 
         <div class="eq-block">
@@ -802,25 +840,32 @@
         </div>
 
         <p>
-          Any position $i$ that should write <em>zero</em> in a given head is routed to a <strong>fallback position</strong> whose value-source slot is zero: position $0$ (holds $s_0$, so $\mathrm{tok}_0 = 0$ and $\mathrm{match}_0 = 0$) or position $1$ (holds $w^\star$, so $\mathrm{val}_1 = 0$). Because every target $j \in \mathcal{I}(i)$ receives score $B$ and every off-target $j \notin \mathcal{I}(i)$ receives score $0$, softmax places nearly all probability mass uniformly on $\mathcal{I}(i)$:
+          The $\sqrt{d_k}$ in $C_Q$ cancels the $1/\sqrt{d_k}$ attention scaling cleanly, leaving an exact attention logit of $+B$ on every target $j \in \mathcal{I}(i)$ and $0$ everywhere else. After softmax:
         </p>
         <ul>
           <li>If $|\mathcal{I}(i)| = 1$ (a point lookup), the single target gets weight $\ge 1 - \delta$ and all other positions share $\le \delta$.</li>
           <li>If $|\mathcal{I}(i)| = n$ (an average over the $n$ context letters), each target gets weight $\frac{1}{n} \pm O(\delta)$.</li>
         </ul>
 
+        <div class="callout warm">
+          <p>
+            <span class="callout-title">Why Fallback Positions Are Necessary</span>
+            What about a position $i$ that should write <em>nothing</em> in a given head? You cannot turn an attention head off by setting its query to $0$: softmax of all zeros yields a uniform average over all past positions $0 \dots i$, which would leak nonzero values into the residual stream! Instead, every inactive position routes to a <strong>guaranteed-zero fallback position</strong>: position $0$ (which holds a state value $s_0$, so its <span class="reg">tok</span> and <span class="reg">match</span> slots are identically $0$) or position $1$ (which holds the query letter $w^\star$, so its <span class="reg">val</span> slot is identically $0$). Attending with weight $\approx 1$ to a zero-valued source cleanly produces $A \cdot V \approx 0$ without needing any extra gating.
+          </p>
+        </div>
+
         <h3>Shared Layer 1: Broadcast Query &amp; Detect Matches</h3>
         <p>
-          Embeddings and Layer 1 are <strong>bit-for-bit identical</strong> in $\theta^\star_{\mathrm{step}}$ and $\theta^\star_{\mathrm{out}}$:
+          Embeddings and Layer 1 are <strong>bit-for-bit identical</strong> in $\theta^\star_{\mathrm{step}}$ and $\theta^\star_{\mathrm{out}}$ because both algorithms first need the same per-letter match bits $b_t = \mathbf{1}[w_t = w^\star]$:
         </p>
         <ol>
           <li>
-            <strong>Layer 1, Head 1 (Query Broadcast):</strong> For every context letter position $i \in \{2, \dots, n+1\}$, route $\mathcal{I}(i) = \{1\}$ (fallback $\{0\}$ elsewhere). Set $W_V^{(1,1)}$ to copy $\mathrm{tok} \to \mathrm{qry}$. Every context letter position $1+t$ now stores both its own letter $e_{w_t}$ in <span class="reg">tok</span> and the query $e_{w^\star}$ in <span class="reg">qry</span>. Heads 2 and 3 are zero.
+            <strong>Layer 1, Head 1 (Query Broadcast):</strong> Before a position can test $w_t = w^\star$, both letters have to live in the same vector. For every context letter position $i \in \{2, \dots, n+1\}$, we route $\mathcal{I}(i) = \{1\}$ (fallback $\{0\}$ elsewhere) and set $W_V^{(1,1)}$ to copy $\mathrm{tok} \to \mathrm{qry}$. Now position $1+t$ holds both its own letter $e_{w_t}$ in <span class="reg">tok</span> and the query $e_{w^\star}$ in <span class="reg">qry</span>. Heads 2 and 3 are zero.
           </li>
           <li>
-            <strong>Layer 1 MLP ($|\Sigma|$ ReLU AND-Gates):</strong> Dedicate one hidden unit to each letter $a \in \Sigma$:
+            <strong>Layer 1 MLP ($|\Sigma|$ ReLU AND-Gates):</strong> How do you test whether two one-hot vectors $e_{w_t}$ and $e_{w^\star}$ are equal using only addition and $\operatorname{ReLU}$? Add them coordinate by coordinate! For each letter $a \in \Sigma$, the sum $(\mathrm{tok}_{1+t})_a + (\mathrm{qry}_{1+t})_a$ equals $0$ (neither is $a$), $1$ (only one is $a$), or $2$ (both equal $a$). Subtracting the midpoint threshold $\frac{3}{2}$ separates matches from mismatches with a full $\frac{1}{2}$ safety buffer on both sides:
             $$\hat{b}_{1+t} = \sum_{a \in \Sigma} 2\,\operatorname{ReLU}\!\Bigl((\mathrm{tok}_{1+t})_a + (\mathrm{qry}_{1+t})_a - \tfrac{3}{2}\Bigr) \longrightarrow \mathrm{match}_{1+t}.$$
-            For an exact one-hot input, the pre-activation $(\mathrm{tok}_{1+t})_a + (\mathrm{qry}_{1+t})_a - \frac{3}{2}$ takes values strictly in $\{-\frac{3}{2}, -\frac{1}{2}, +\frac{1}{2}\}$: it is $+\frac{1}{2}$ if and only if $w_t = w^\star = a$, so multiplying by $2$ writes $\hat{b}_{1+t} = \mathbf{1}[w_t = w^\star] = b_t$ into <span class="reg">match</span>. Notice the built-in $\frac{1}{2}$ margin separating active from inactive units!
+            Every mismatched letter lands at pre-activation $-\frac{3}{2}$ or $-\frac{1}{2}$ and is killed by ReLU; the unique matching letter (if $w_t = w^\star$) lands at $+\frac{1}{2}$, and multiplying by $2$ writes $\hat{b}_{1+t} = 1$ into <span class="reg">match</span>. Placing the bias at $-\frac{3}{2}$ rather than $-1$ is deliberate: tiny softmax leakage $\delta \ll \frac{1}{2}$ can never flip an inactive neuron on.
           </li>
         </ol>
 
@@ -839,22 +884,33 @@
         <h2 id="sec-step">4. Layer 2 of the Step-by-Step Executor ($\theta^\star_{\mathrm{step}}$)</h2>
 
         <p>
-          After Layer 1 finishes, every context letter position $1 + t$ holds its match bit $\hat{b}_{1+t} \approx b_t$. The step-by-step executor $\theta^\star_{\mathrm{step}}$ now computes the state sequence one token per forward pass: position $i_t = n + 1 + t$ predicts $s_t = (s_{t-1} + b_t) \bmod m$ using three specialized Layer 2 heads and a <strong>constant-size</strong> MLP whose width does not grow with $n$:
+          After Layer 1 finishes, every context letter position $1 + t$ holds its match bit $\hat{b}_{1+t} \approx b_t$. That raises an immediate design puzzle: <strong>how can a fixed 2-layer Transformer execute an $n$-step sequential loop?</strong>
+        </p>
+
+        <div class="callout">
+          <p>
+            <span class="callout-title">Key Idea: Unrolling a For-Loop Across Autoregressive Tokens</span>
+            Rather than doing all $n$ additions inside one forward pass, $\theta^\star_{\mathrm{step}}$ uses the <strong>generated output tape as scratchpad memory</strong>. When forward pass $t-1$ emits token $s_{t-1}$, autoregressive decoding appends $s_{t-1}$ at position $i_t = n + 1 + t$. On the next pass, position $i_t$ already carries $s_{t-1}$ in its own token embedding—so Layer 2 only has to execute a <em>single</em> loop body: fetch $s_{t-1}$, fetch the one match bit $b_t$ from exactly $n$ tokens back, and compute $(s_{t-1} + b_t) \bmod m$.
+          </p>
+        </div>
+
+        <p>
+          Concretely, three specialized Layer 2 heads assemble the two inputs, and a <strong>constant-size</strong> MLP computes the finite-state transition:
         </p>
 
         <ul>
-          <li><strong>Head 1 (Previous State, <span class="reg">val</span> $\to$ <span class="reg">prev</span>):</strong> At $i_1 = n+2$ (holding $\textsc{sep}$), route to $\{0\}$ to fetch $s_0$. At $i_t = n+1+t$ for $t \ge 2$, route to $\{i_t\}$ (self-attention!) because autoregressive decoding has already placed $s_{t-1}$ right at position $i_t$. Fallback $\{1\}$.</li>
-          <li><strong>Head 2 (Current Match Bit, <span class="reg">match</span> $\to$ <span class="reg">cur</span>):</strong> At $i_t = n+1+t$, route to $\{1+t\}$—a fixed lookback offset of exactly $n$ tokens—to pull $\hat{b}_{1+t}$ into <span class="reg">cur</span>. Fallback $\{0\}$.</li>
-          <li><strong>Head 3 (Final Answer Copy, <span class="reg">val</span> $\to$ <span class="reg">out</span>):</strong> At position $2n+3$ (holding $\mathtt{:}$), route to $\{2n+2\}$ (holding $s_n$) and copy <span class="reg">val</span> directly into <span class="reg">out</span> so the final answer token repeats $s_n$. Fallback $\{1\}$.</li>
+          <li><strong>Head 1 (Previous State, <span class="reg">val</span> $\to$ <span class="reg">prev</span>):</strong> At $i_1 = n+2$ (which holds $\textsc{sep}$, not a state value), route back to $\{0\}$ to fetch $s_0$. At every subsequent step $i_t = n+1+t$ ($t \ge 2$), route to $\{i_t\}$ (self-attention!) because the token sitting at $i_t$ is already $s_{t-1}$. Fallback $\{1\}$.</li>
+          <li><strong>Head 2 (Current Match Bit, <span class="reg">match</span> $\to$ <span class="reg">cur</span>):</strong> Letter $w_t$ lives at position $1+t$, while the position predicting $s_t$ lives at $n+1+t$. So Head 2 simply looks back by a <strong>constant offset of $n$ tokens</strong>—routing $i_t \to \{1+t\}$—to copy $\hat{b}_{1+t}$ into <span class="reg">cur</span>. Fallback $\{0\}$.</li>
+          <li><strong>Head 3 (Final Answer Copy, <span class="reg">val</span> $\to$ <span class="reg">out</span>):</strong> Once $s_n$ is written at position $2n+2$, the next token is $\mathtt{:}$ (at $2n+3$), and the token after $\mathtt{:}$ must repeat $s_n$. Head 3 routes $2n+3 \to \{2n+2\}$ and copies <span class="reg">val</span> straight into <span class="reg">out</span>, bypassing the MLP entirely. Fallback $\{1\}$.</li>
           <li>
-            <strong>Layer 2 MLP ($2m$ ReLU Transition Gates — independent of $n$):</strong> For each pair $(s', b') \in \{0, \dots, m-1\} \times \{0, 1\}$, define one ReLU unit:
+            <strong>Layer 2 MLP ($2m$ ReLU Transition Gates — independent of $n$):</strong> With $e_{s_{t-1}}$ in <span class="reg">prev</span> and $b_t \in \{0, 1\}$ in <span class="reg">cur</span>, updating the state is just a tiny finite-state lookup table with $2m$ entries—one ReLU AND-gate per pair $(s', b') \in \{0, \dots, m-1\} \times \{0, 1\}$:
             $$q_{s', b'}(i) := (\mathrm{prev}_i)_{s'} + (2b' - 1)\,\mathrm{cur}_i + (1 - b') - \tfrac{3}{2}, \qquad \mathrm{out}_i \mathrel{+}= \sum_{s'=0}^{m-1} \sum_{b' \in \{0,1\}} 2\,e_{(s' + b') \bmod m}\,\operatorname{ReLU}\!\bigl(q_{s',b'}(i)\bigr).$$
-            Expanded explicitly:
+            Writing out the two cases makes the logic transparent:
             <ul>
-              <li><em>No-match unit ($b'=0$):</em> $q_{s',0} = (\mathrm{prev}_i)_{s'} - \mathrm{cur}_i - \frac{1}{2}$. Fires at $+\frac{1}{2}$ iff $\mathrm{prev}_i = e_{s'}$ and $\mathrm{cur}_i = 0$, writing $2 \cdot \frac{1}{2} = 1$ to $\mathrm{out}_{s'}$.</li>
-              <li><em>Match unit ($b'=1$):</em> $q_{s',1} = (\mathrm{prev}_i)_{s'} + \mathrm{cur}_i - \frac{3}{2}$. Fires at $+\frac{1}{2}$ iff $\mathrm{prev}_i = e_{s'}$ and $\mathrm{cur}_i = 1$, writing $2 \cdot \frac{1}{2} = 1$ to $\mathrm{out}_{(s'+1)\bmod m}$.</li>
+              <li><em>No-match case ($b'=0$, "stay"):</em> $q_{s',0} = (\mathrm{prev}_i)_{s'} - \mathrm{cur}_i - \frac{1}{2}$. Notice the minus sign on $\mathrm{cur}_i$: if $\mathrm{cur}_i = 1$, this drops to at most $-\frac{1}{2}$ (killed by ReLU). It hits $+\frac{1}{2}$ <em>only</em> when $(\mathrm{prev}_i)_{s'} = 1$ and $\mathrm{cur}_i = 0$, writing $2 \cdot \frac{1}{2} = 1$ to $\mathrm{out}_{s'}$.</li>
+              <li><em>Match case ($b'=1$, "increment mod $m$"):</em> $q_{s',1} = (\mathrm{prev}_i)_{s'} + \mathrm{cur}_i - \frac{3}{2}$. Exactly like Layer 1's match gate, this hits $+\frac{1}{2}$ <em>only</em> when $(\mathrm{prev}_i)_{s'} = 1$ and $\mathrm{cur}_i = 1$, writing $2 \cdot \frac{1}{2} = 1$ to $\mathrm{out}_{(s'+1)\bmod m}$.</li>
             </ul>
-            For binary parity ($m=2$), the entire Layer 2 MLP uses just <strong>4 ReLU neurons</strong>—whether $n = 4$ or $n = 1{,}000$!
+            Just as in Layer 1, every inactive neuron sits at $\le -\frac{1}{2}$ while the single winning neuron sits at $+\frac{1}{2}$. And because the MLP only implements one loop iteration, binary parity ($m=2$) needs just <strong>4 ReLU neurons</strong>—whether $n = 4$ or $n = 1{,}000$!
           </li>
         </ul>
 
@@ -870,20 +926,44 @@
         <h2 id="sec-outcome">5. Layer 2 of the Direct-Answer Executor ($\theta^\star_{\mathrm{out}}$)</h2>
 
         <p>
-          Now suppose we delete all intermediate states $s_1, \dots, s_n$ and force the same two-layer network to output $\mathtt{:}\; s_n\; \textsc{eos}$ immediately after $\textsc{sep}$. Position $n+3$ (holding $\mathtt{:}$) has to compute $s_n = (s_0 + \sum_{t=1}^n b_t) \bmod m$ in a single forward pass. Here is how $\theta^\star_{\mathrm{out}}$ does it inside the exact same Layer 2 capacity:
+          Now delete all intermediate states $s_1, \dots, s_n$ and ask the exact same two-layer architecture to emit $\mathtt{:}\; s_n\; \textsc{eos}$ immediately after $\textsc{sep}$. Position $n+3$ (holding $\mathtt{:}$) has only <strong>one</strong> Layer 2 pass to jump from the $n$ match bits $b_1, \dots, b_n$ straight to $(s_0 + \sum_{t=1}^n b_t) \bmod m$. Solving this in a single pass requires three clean tricks—one for attention, and two for the ReLU MLP:
         </p>
 
-        <ul>
-          <li><strong>Head 1 (Uniform Sum, <span class="reg">match</span> $\to$ <span class="reg">sum</span>):</strong> At position $n+3$, route uniformly over all $n$ context letter positions $\mathcal{I}(n+3) = \{2, \dots, n+1\}$ (fallback $\{0\}$). Each context letter receives attention weight $\approx \frac{1}{n}$. By setting the value projection entry $W_V^{(2,1)}[\mathrm{sum}, \mathrm{match}] = n$, the head multiplies the average match rate $\frac{c}{n}$ by $n$ and writes the exact total count $\mathrm{sum}_{n+3} = \sum_{t=1}^n \hat{b}_{1+t} \approx c \in \{0, \dots, n\}$.</li>
-          <li><strong>Head 2 (Initial State Lookup, <span class="reg">val</span> $\to$ <span class="reg">init</span>):</strong> At position $n+3$, route to $\{0\}$ (fallback $\{1\}$) and copy $\mathrm{val}_0 = e_{s_0}$ into <span class="reg">init</span>. Head 3 is unused ($W_V^{(2,3)} = 0$).</li>
+        <ol>
           <li>
-            <strong>Layer 2 MLP ($3m(n+1)$ Gated 3-ReLU Hat Splines):</strong> A single ReLU cannot compute $c \bmod m$ directly, because modulo-$m$ wraps around $n+1$ times. Instead, for every pair $(j, a) \in \{0, \dots, m-1\} \times \{0, \dots, n\}$, build an integer-exact indicator bump $\beta_a(x)$ using three shifted ReLUs with output weights $(+1, -2, +1)$:
-            $$\beta_a(x) := \operatorname{ReLU}(x - a + 1) - 2\,\operatorname{ReLU}(x - a) + \operatorname{ReLU}(x - a - 1) = \max\!\bigl(0,\, 1 - |x - a|\bigr).$$
-            For every integer $x \in \mathbb{Z}$, $\beta_a(x) = \mathbf{1}[x = a]$. To restrict firing to the true starting state $j = s_0$, add the branch gate $(n + 2)\bigl((\mathrm{init}_{n+3})_j - 1\bigr)$ inside each ReLU:
-            $$\mathrm{out}_{n+3} = \sum_{j=0}^{m-1} \sum_{a=0}^{n} e_{(j+a)\bmod m} \sum_{\varsigma \in \{+1, 0, -1\}} c_\varsigma\,\operatorname{ReLU}\!\Bigl(\mathrm{sum}_{n+3} - a + \varsigma + (n + 2)\bigl((\mathrm{init}_{n+3})_j - 1\bigr)\Bigr),$$
-            where $(c_{+1}, c_0, c_{-1}) = (+1, -2, +1)$. When $j = s_0$, the gate term equals $0$, so the active branch recovers $\beta_a(c) = \mathbf{1}[c = a]$ and writes $1$ to $\mathrm{out}_{(s_0 + c)\bmod m}$. When $j \ne s_0$, the gate term equals $-(n + 2)$; since $\mathrm{sum}_{n+3} - a + \varsigma \le n - 0 + 1 = n + 1$, every pre-activation on every wrong branch is $\le -1$ and is completely zeroed out by ReLU!
+            <strong>Trick 1 — Turning Attention's <em>Average</em> into an Exact <em>Sum</em> (Head 1, <span class="reg">match</span> $\to$ <span class="reg">sum</span>):</strong>
+            Because softmax weights always sum to $1$, routing position $n+3$ uniformly over all $n$ context letters $\mathcal{I}(n+3) = \{2, \dots, n+1\}$ (fallback $\{0\}$) gives each letter weight $\approx \frac{1}{n}$—which computes the <em>mean</em> match rate $\frac{c}{n}$, not the count $c$. To recover the exact integer count, we simply bake a factor of $n$ into the value projection: $W_V^{(2,1)}[\mathrm{sum}, \mathrm{match}] = n$. Then $n \cdot \frac{c}{n} = c \in \{0, \dots, n\}$ lands directly in the scalar slot <span class="reg">sum</span>! Meanwhile, <strong>Head 2</strong> (<span class="reg">val</span> $\to$ <span class="reg">init</span>) routes $n+3 \to \{0\}$ (fallback $\{1\}$) to copy $e_{s_0}$, and Head 3 is unused ($W_V^{(2,3)} = 0$).
           </li>
-        </ul>
+          <li>
+            <strong>Trick 2 — Carving an Oscillating Function ($\bmod m$) Out of Monotone ReLUs (3-ReLU Hat Splines):</strong>
+            Now position $n+3$ holds the integer count $c$ and starting state $e_{s_0}$, and needs to compute $(s_0 + c) \bmod m$. A single ReLU is a one-way ramp, whereas $c \bmod m$ oscillates up and down $n+1$ times across $c = 0, 1, \dots, n$. The cleanest way to represent an arbitrary function on the integers $\{0, \dots, n\}$ with ReLUs is to build one <strong>unit indicator spike ("tent")</strong> centered at each integer $a \in \{0, \dots, n\}$:
+            <ul>
+              <li>Start with $+\operatorname{ReLU}(x - (a - 1))$: flat $0$ until $a-1$, then climbs at slope $+1$ to reach height $1$ at $x = a$.</li>
+              <li>Add $-2\,\operatorname{ReLU}(x - a)$: at $x = a$, bends the slope by $-2$ (from $+1$ down to $-1$), so the curve descends back to $0$ at $x = a+1$.</li>
+              <li>Add $+\operatorname{ReLU}(x - (a + 1))$: at $x = a+1$, bends the slope by $+1$ (from $-1$ back to $0$), flattening out to $0$ forever.</li>
+            </ul>
+            Putting the three pieces together gives the exact triangle bump
+            $$\beta_a(x) := \operatorname{ReLU}(x - a + 1) - 2\,\operatorname{ReLU}(x - a) + \operatorname{ReLU}(x - a - 1) = \max\!\bigl(0,\, 1 - |x - a|\bigr),$$
+            which equals $1$ at $x = a$ and $0$ at every other integer $x \in \mathbb{Z}$. Once we have an isolated indicator $\mathbf{1}[c = a]$ for every $a \in \{0, \dots, n\}$, wiring each spike $a$ to output bucket $(j + a) \bmod m$ computes modular addition automatically!
+          </li>
+          <li>
+            <strong>Trick 3 — Switching on $s_0$ Without Multiplication (The Big-$M$ Inhibitory Gate):</strong>
+            We want spike $a$ to write to $(j + a) \bmod m$ <em>only</em> for the true initial state $j = s_0$, not for the other $m - 1$ candidate states. A ReLU MLP cannot multiply $\mathrm{init}_j \cdot \beta_a(c)$ directly. Instead, we instantiate $m$ parallel banks of $n+1$ hat splines (one bank per candidate $j \in \{0, \dots, m-1\}$) and add the inhibitory gate $(n + 2)\bigl((\mathrm{init}_{n+3})_j - 1\bigr)$ inside every ReLU of bank $j$:
+            $$\mathrm{out}_{n+3} = \sum_{j=0}^{m-1} \sum_{a=0}^{n} e_{(j+a)\bmod m} \sum_{\varsigma \in \{+1, 0, -1\}} c_\varsigma\,\operatorname{ReLU}\!\Bigl(\mathrm{sum}_{n+3} - a + \varsigma + (n + 2)\bigl((\mathrm{init}_{n+3})_j - 1\bigr)\Bigr),$$
+            where $(c_{+1}, c_0, c_{-1}) = (+1, -2, +1)$. Check both cases:
+            <ul>
+              <li><em>True branch ($j = s_0$):</em> $(\mathrm{init}_{n+3})_{s_0} = 1$, so the gate term is $(n+2)(1-1) = 0$. The active bank runs undisturbed, recovering $\beta_a(c) = \mathbf{1}[c = a]$ and writing $1$ to $\mathrm{out}_{(s_0 + c) \bmod m}$.</li>
+              <li><em>Wrong branch ($j \ne s_0$):</em> $(\mathrm{init}_{n+3})_j = 0$, so the gate subtracts $n + 2$. Because the largest possible ungated input is $c - a + \varsigma \le n - 0 + 1 = n + 1$, every ReLU pre-activation on every wrong branch is at most $(n+1) - (n+2) = -1$. Why $n+2$ instead of $n+1$? That extra $-1$ gives a full unit of safety margin so finite-temperature softmax leakage can never push a silenced branch above $0$!</li>
+            </ul>
+          </li>
+        </ol>
+
+        <div class="callout warm">
+          <p>
+            <span class="callout-title">The Space–Time Tradeoff Between the Two Programs</span>
+            Look at what just happened to circuit complexity: $\theta^\star_{\mathrm{step}}$ trades <strong>time</strong> ($n$ sequential decoding steps) for <strong>constant width</strong> ($2m$ MLP neurons independent of $n$). By contrast, $\theta^\star_{\mathrm{out}}$ finishes in <strong>constant time</strong> ($1$ answer step) by paying <strong>linear width</strong> ($3m(n+1)$ parallel MLP neurons—one 3-ReLU tent for every $(s_0, c)$ pair).
+          </p>
+        </div>
 
         <div class="hc-wide">
           <div class="hc-card">
@@ -991,7 +1071,11 @@
         <h2 id="sec-margin">6. Finite-Temperature Exactness &amp; Uniform Margin $&gt; 19$</h2>
 
         <p>
-          In idealized hard-attention constructions, softmax is replaced by $\arg\max$ (infinite temperature $B \to \infty$). Here, both executors run with <strong>finite</strong> weights and standard smooth softmax at $B = \max\{16,\, 3\log(8(n+3))\}$. Why does finite-temperature attention leakage never cause a wrong prediction—even at $n = 1{,}000$?
+          In idealized hard-attention constructions, softmax is replaced by $\arg\max$ (infinite temperature $B \to \infty$). Here, both executors run with <strong>finite</strong> weights and standard smooth softmax at $B = \max\{16,\, 3\log(8(n+3))\}$. Why is a merely <em>logarithmic</em> inverse temperature $B = O(\log n)$ enough to guarantee 100% exact decoding even at $n = 1{,}000$?
+        </p>
+
+        <p>
+          <strong>The scaling intuition:</strong> With logit gap $B$, softmax leaks probability mass at most $e^{-B}$ onto each of the $O(n)$ non-target positions, so a single head leaks total mass $\delta = O(n e^{-B})$. In $\theta^\star_{\mathrm{out}}$, Layer 2 amplifies that leakage by another factor of $O(n)$—Head 1 scales its value by $n$, and the branch gate multiplies <span class="reg">init</span> leakage by $n+2$—so the worst-case pre-activation error scales like $O(n\delta) = O(n^2 e^{-B})$. Setting $B \ge 3\log(8(n+3))$ makes $e^{-B} \propto n^{-3}$, which overwhelms $n^2$ and forces the error down as $O(1/n) &lt; \frac{1}{128}$ for <em>every</em> $n$! Finally, scaling the readout matrix by $20$ turns a near-one-hot vector (within $\frac{1}{128}$ of exact) into a rock-solid logit separation of over $19$.
         </p>
 
         <div class="callout proof">
