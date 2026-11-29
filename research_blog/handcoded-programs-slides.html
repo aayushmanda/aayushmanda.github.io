@@ -596,27 +596,28 @@
         </div>
 
         <p>
-          The vocabulary $\mathcal{V}$ has size $|\mathcal{V}| = A + m + 3$: letter tokens $0, \dots, A-1$; state-value tokens $A, \dots, A+m-1$; and three control delimiters $\textsc{sep} = A + m$, $\mathtt{:} = A + m + 1$, and $\textsc{eos} = A + m + 2$. Both programs read the exact same $(n + 3)$-token prompt
+          The vocabulary $\mathcal{V}$ has size $|\mathcal{V}| = A + m + 3$: letter tokens $0, \dots, A-1$; state-value tokens $A, \dots, A+m-1$; and three control delimiters $\mathrm{SEP} = A + m$, $\mathtt{:} = A + m + 1$, and $\mathrm{EOS} = A + m + 2$. Both programs read the exact same $(n + 3)$-token prompt
         </p>
 
         <div class="eq-block">
           <div class="eq-row">
-            <span>$$\text{Prompt (positions } 0 \dots n+2\text{):} \qquad \underbrace{s_0}_{0}\;\; \underbrace{w^\star}_{1}\;\; \underbrace{w_1}_{2}\;\cdots\;\underbrace{w_n}_{n+1}\;\; \underbrace{\textsc{sep}}_{n+2}$$</span>
+            <span>$$\text{Prompt }(0 \dots n+2):\quad \underbrace{s_0}_{0}\:\underbrace{w^\star}_{1}\:\underbrace{w_1}_{2}\cdots\underbrace{w_n}_{n+1}\:\underbrace{\mathrm{SEP}}_{n+2}$$</span>
+            <span class="shape">length $n + 3$</span>
           </div>
           <div class="eq-row">
-            <span>$$\text{Step continuation } (\theta^\star_{\mathrm{step}}): \qquad \underbrace{s_1}_{n+3}\;\cdots\;\underbrace{s_n}_{2n+2}\;\; \underbrace{\mathtt{:}}_{2n+3}\;\; \underbrace{s_n}_{2n+4}\;\; \underbrace{\textsc{eos}}_{2n+5}$$</span>
-            <span class="shape">length $2n + 6$</span>
+            <span>$$\text{Step }(\theta^\star_{\mathrm{step}}):\quad \underbrace{s_1}_{n+3}\cdots\underbrace{s_n}_{2n+2}\:\underbrace{\mathtt{:}}_{2n+3}\:\underbrace{s_n}_{2n+4}\:\underbrace{\mathrm{EOS}}_{2n+5}$$</span>
+            <span class="shape">total $2n + 6$</span>
           </div>
           <div class="eq-row">
-            <span>$$\text{Direct continuation } (\theta^\star_{\mathrm{out}}): \qquad \underbrace{\mathtt{:}}_{n+3}\;\; \underbrace{s_n}_{n+4}\;\; \underbrace{\textsc{eos}}_{n+5}$$</span>
-            <span class="shape">length $n + 6$</span>
+            <span>$$\text{Direct }(\theta^\star_{\mathrm{out}}):\quad \underbrace{\mathtt{:}}_{n+3}\:\underbrace{s_n}_{n+4}\:\underbrace{\mathrm{EOS}}_{n+5}$$</span>
+            <span class="shape">total $n + 6$</span>
           </div>
         </div>
 
         <div class="callout">
           <p>
             <span class="callout-title">Causal Shift Convention</span>
-            Because next-token prediction shifts targets left by one index, <strong>position $i$ predicts token $i + 1$</strong>. In $\theta^\star_{\mathrm{step}}$, state $s_t$ is predicted at position $i_t := n + 1 + t$ (so $i_1 = n + 2$ holds $\textsc{sep}$, while $i_t$ for $t \ge 2$ holds $s_{t-1}$), delimiter $\mathtt{:}$ is predicted at $2n + 2$, the final answer $s_n$ is predicted at $2n + 3$, and $\textsc{eos}$ at $2n + 4$. In $\theta^\star_{\mathrm{out}}$, delimiter $\mathtt{:}$ is predicted at $n + 2$, the final answer $s_n$ is predicted at $n + 3$, and $\textsc{eos}$ at $n + 4$.
+            Because next-token prediction shifts targets left by one index, <strong>position $i$ predicts token $i + 1$</strong>. In $\theta^\star_{\mathrm{step}}$, state $s_t$ is predicted at position $i_t := n + 1 + t$ (so $i_1 = n + 2$ holds $\mathrm{SEP}$, while $i_t$ for $t \ge 2$ holds $s_{t-1}$), delimiter $\mathtt{:}$ is predicted at $2n + 2$, the final answer $s_n$ is predicted at $2n + 3$, and $\mathrm{EOS}$ at $2n + 4$. In $\theta^\star_{\mathrm{out}}$, delimiter $\mathtt{:}$ is predicted at $n + 2$, the final answer $s_n$ is predicted at $n + 3$, and $\mathrm{EOS}$ at $n + 4$.
           </p>
         </div>
 
@@ -699,10 +700,10 @@
             $s_2 = (1+1)\bmod 2 = 0$,
             $s_3 = (0+0)\bmod 2 = 0$,
             $s_4 = (0+1)\bmod 2 = 1$,
-            then emit $\mathtt{:}\; 1\; \textsc{eos}$.
+            then emit $\mathtt{:}\; 1\; \mathrm{EOS}$.
           </p>
           <p>
-            <strong>Direct-answer ($\theta^\star_{\mathrm{out}}$):</strong> skip intermediate states, sum all four bits at once ($c = 0+1+0+1 = 2$), compute $(s_0 + c)\bmod 2 = (1 + 2)\bmod 2 = 1$, and emit $\mathtt{:}\; 1\; \textsc{eos}$ immediately.
+            <strong>Direct-answer ($\theta^\star_{\mathrm{out}}$):</strong> skip intermediate states, sum all four bits at once ($c = 0+1+0+1 = 2$), compute $(s_0 + c)\bmod 2 = (1 + 2)\bmod 2 = 1$, and emit $\mathtt{:}\; 1\; \mathrm{EOS}$ immediately.
           </p>
         </div>
 
@@ -797,7 +798,7 @@
             <tbody>
               <tr><td><span class="reg">tok</span> / <code>tok_letter</code></td><td>$A$</td><td>One-hot letter $e_{w}$</td><td>$E_{\mathrm{tok}}$</td><td>Layer 1 Head 1 &amp; MLP</td></tr>
               <tr><td><span class="reg">val</span> / <code>tok_value</code></td><td>$m$</td><td>One-hot state value $e_v$</td><td>$E_{\mathrm{tok}}$</td><td>$\theta^\star_{\mathrm{step}}$ L2 H1, H3; $\theta^\star_{\mathrm{out}}$ L2 H2</td></tr>
-              <tr><td><span class="reg">pos</span> / <code>pos</code></td><td>$d_k$</td><td>One-hot position $e_i$</td><td>$E_{\mathrm{pos}}$</td><td>All $W_Q, W_K$; readout $V$ for $\mathtt{:}, \textsc{eos}$</td></tr>
+              <tr><td><span class="reg">pos</span> / <code>pos</code></td><td>$d_k$</td><td>One-hot position $e_i$</td><td>$E_{\mathrm{pos}}$</td><td>All $W_Q, W_K$; readout $V$ for $\mathtt{:}, \mathrm{EOS}$</td></tr>
               <tr><td><span class="reg">qry</span> / <code>query</code></td><td>$A$</td><td>Broadcast query $e_{w^\star}$</td><td>Shared Layer 1 Head 1</td><td>Shared Layer 1 MLP</td></tr>
               <tr><td><span class="reg">match</span> / <code>match</code></td><td>$1$</td><td>Match bit $\hat{b}_t = \mathbf{1}[w_t = w^\star]$</td><td>Shared Layer 1 MLP</td><td>$\theta^\star_{\mathrm{step}}$ L2 H2; $\theta^\star_{\mathrm{out}}$ L2 H1</td></tr>
               <tr><td><span class="reg">prev</span> / <code>prev</code></td><td>$m$</td><td>Previous state $e_{s_{t-1}}$</td><td>$\theta^\star_{\mathrm{step}}$ Layer 2 Head 1</td><td>$\theta^\star_{\mathrm{step}}$ Layer 2 MLP</td></tr>
@@ -899,12 +900,12 @@
         </p>
 
         <ul>
-          <li><strong>Head 1 (Previous State, <span class="reg">val</span> $\to$ <span class="reg">prev</span>):</strong> At $i_1 = n+2$ (which holds $\textsc{sep}$, not a state value), route back to $\{0\}$ to fetch $s_0$. At every subsequent step $i_t = n+1+t$ ($t \ge 2$), route to $\{i_t\}$ (self-attention!) because the token sitting at $i_t$ is already $s_{t-1}$. Fallback $\{1\}$.</li>
+          <li><strong>Head 1 (Previous State, <span class="reg">val</span> $\to$ <span class="reg">prev</span>):</strong> At $i_1 = n+2$ (which holds $\mathrm{SEP}$, not a state value), route back to $\{0\}$ to fetch $s_0$. At every subsequent step $i_t = n+1+t$ ($t \ge 2$), route to $\{i_t\}$ (self-attention!) because the token sitting at $i_t$ is already $s_{t-1}$. Fallback $\{1\}$.</li>
           <li><strong>Head 2 (Current Match Bit, <span class="reg">match</span> $\to$ <span class="reg">cur</span>):</strong> Letter $w_t$ lives at position $1+t$, while the position predicting $s_t$ lives at $n+1+t$. So Head 2 simply looks back by a <strong>constant offset of $n$ tokens</strong>—routing $i_t \to \{1+t\}$—to copy $\hat{b}_{1+t}$ into <span class="reg">cur</span>. Fallback $\{0\}$.</li>
           <li><strong>Head 3 (Final Answer Copy, <span class="reg">val</span> $\to$ <span class="reg">out</span>):</strong> Once $s_n$ is written at position $2n+2$, the next token is $\mathtt{:}$ (at $2n+3$), and the token after $\mathtt{:}$ must repeat $s_n$. Head 3 routes $2n+3 \to \{2n+2\}$ and copies <span class="reg">val</span> straight into <span class="reg">out</span>, bypassing the MLP entirely. Fallback $\{1\}$.</li>
           <li>
             <strong>Layer 2 MLP ($2m$ ReLU Transition Gates — independent of $n$):</strong> With $e_{s_{t-1}}$ in <span class="reg">prev</span> and $b_t \in \{0, 1\}$ in <span class="reg">cur</span>, updating the state is just a tiny finite-state lookup table with $2m$ entries—one ReLU AND-gate per pair $(s', b') \in \{0, \dots, m-1\} \times \{0, 1\}$:
-            $$q_{s', b'}(i) := (\mathrm{prev}_i)_{s'} + (2b' - 1)\,\mathrm{cur}_i + (1 - b') - \tfrac{3}{2}, \qquad \mathrm{out}_i \mathrel{+}= \sum_{s'=0}^{m-1} \sum_{b' \in \{0,1\}} 2\,e_{(s' + b') \bmod m}\,\operatorname{ReLU}\!\bigl(q_{s',b'}(i)\bigr).$$
+            $$q_{s', b'}(i) := (\mathrm{prev}_i)_{s'} + (2b' - 1)\,\mathrm{cur}_i + (1 - b') - \tfrac{3}{2}, \qquad \mathrm{out}_i \leftarrow \mathrm{out}_i + \sum_{s'=0}^{m-1} \sum_{b' \in \{0,1\}} 2\,e_{(s' + b') \bmod m}\,\operatorname{ReLU}\!\bigl(q_{s',b'}(i)\bigr).$$
             Writing out the two cases makes the logic transparent:
             <ul>
               <li><em>No-match case ($b'=0$, "stay"):</em> $q_{s',0} = (\mathrm{prev}_i)_{s'} - \mathrm{cur}_i - \frac{1}{2}$. Notice the minus sign on $\mathrm{cur}_i$: if $\mathrm{cur}_i = 1$, this drops to at most $-\frac{1}{2}$ (killed by ReLU). It hits $+\frac{1}{2}$ <em>only</em> when $(\mathrm{prev}_i)_{s'} = 1$ and $\mathrm{cur}_i = 0$, writing $2 \cdot \frac{1}{2} = 1$ to $\mathrm{out}_{s'}$.</li>
@@ -926,7 +927,7 @@
         <h2 id="sec-outcome">5. Layer 2 of the Direct-Answer Executor ($\theta^\star_{\mathrm{out}}$)</h2>
 
         <p>
-          Now delete all intermediate states $s_1, \dots, s_n$ and ask the exact same two-layer architecture to emit $\mathtt{:}\; s_n\; \textsc{eos}$ immediately after $\textsc{sep}$. Position $n+3$ (holding $\mathtt{:}$) has only <strong>one</strong> Layer 2 pass to jump from the $n$ match bits $b_1, \dots, b_n$ straight to $(s_0 + \sum_{t=1}^n b_t) \bmod m$. Solving this in a single pass requires three clean tricks—one for attention, and two for the ReLU MLP:
+          Now delete all intermediate states $s_1, \dots, s_n$ and ask the exact same two-layer architecture to emit $\mathtt{:}\; s_n\; \mathrm{EOS}$ immediately after $\mathrm{SEP}$. Position $n+3$ (holding $\mathtt{:}$) has only <strong>one</strong> Layer 2 pass to jump from the $n$ match bits $b_1, \dots, b_n$ straight to $(s_0 + \sum_{t=1}^n b_t) \bmod m$. Solving this in a single pass requires three clean tricks—one for attention, and two for the ReLU MLP:
         </p>
 
         <ol>
@@ -1097,7 +1098,7 @@
             <strong>3. Layer 2 of $\theta^\star_{\mathrm{out}}$:</strong> Head 1 averages $n$ context marks and scales by $n$, giving $|\mathrm{sum}_{n+3} - c| \le 4n\delta &lt; \frac{1}{64(n+3)}$, while Head 2 reads $\mathrm{init}_{n+3}$ within $\delta$. On every wrong branch $j \ne s_0$, the pre-activation is at most $-1 + (5n + 2)\delta &lt; 0$, so ReLU zeroes it out identically. On the true branch $j = s_0$, only the $a = c$ hat spline is active (within $1 - (5n+2)\delta$) and its immediate neighbors $a = c \pm 1$ leak at most $(5n+2)\delta$, giving $\|\mathrm{out}_{n+3} - e_{s_n}\|_\infty \le (5n + 2)\delta &lt; \frac{1}{128}$.
           </p>
           <p>
-            <strong>4. Linear Readout ($V = 20\,\mathrm{out}$):</strong> At every supervised state position, the true token's logit is at least $20(1 - \frac{1}{128}) \approx 19.84$ while every competing token's logit is at most $\frac{20}{128} \approx 0.16$. At delimiter positions ($\mathtt{:}$ and $\textsc{eos}$), exact position one-hots give logit $20$ vs. $\le \frac{20}{128}$. Hence every supervised token has a <strong>uniform logit margin strictly greater than $19$</strong>!
+            <strong>4. Linear Readout ($V = 20\,\mathrm{out}$):</strong> At every supervised state position, the true token's logit is at least $20(1 - \frac{1}{128}) \approx 19.84$ while every competing token's logit is at most $\frac{20}{128} \approx 0.16$. At delimiter positions ($\mathtt{:}$ and $\mathrm{EOS}$), exact position one-hots give logit $20$ vs. $\le \frac{20}{128}$. Hence every supervised token has a <strong>uniform logit margin strictly greater than $19$</strong>!
           </p>
         </div>
 
@@ -1181,7 +1182,7 @@
         <h2 id="sec-decoding">7. Autoregressive Decoding &amp; Matrix-by-Matrix Walkthrough</h2>
 
         <p>
-          During free-running generation, the Transformer receives only the $(n+3)$-token prompt at first and generates one token per forward pass by taking $\arg\max$ of the last row's logits, appending that token, and running again until $\textsc{eos}$. Because attention is strictly causal, appending new tokens never alters the hidden states of earlier positions.
+          During free-running generation, the Transformer receives only the $(n+3)$-token prompt at first and generates one token per forward pass by taking $\arg\max$ of the last row's logits, appending that token, and running again until $\mathrm{EOS}$. Because attention is strictly causal, appending new tokens never alters the hidden states of earlier positions.
         </p>
 
         <div class="hc-wide">
@@ -1259,12 +1260,12 @@
             </thead>
             <tbody>
               <tr><td>Embeddings &amp; Layer 1</td><td colspan="2">Identical weights (0 parameters differ; both compute $\hat{b}_t = \mathbf{1}[w_t = w^\star]$ in <span class="reg">match</span>)</td></tr>
-              <tr><td>Parameters that differ</td><td colspan="2">Layer 2 weights and 2 delimiter positions in readout $V$ ($\mathtt{:}$ and $\textsc{eos}$)</td></tr>
+              <tr><td>Parameters that differ</td><td colspan="2">Layer 2 weights and 2 delimiter positions in readout $V$ ($\mathtt{:}$ and $\mathrm{EOS}$)</td></tr>
               <tr><td>Algorithmic strategy</td><td>Iterative loop: $s_t = (s_{t-1} + b_t) \bmod m$</td><td>Parallel count-and-wrap: $(s_0 + \sum_{t=1}^n b_t) \bmod m$</td></tr>
               <tr><td>Context marks read per step</td><td>$1$ (fixed lookback offset $n$)</td><td>All $n$ simultaneously (uniform weight $1/n$, scaled by $n$)</td></tr>
               <tr><td>Active Layer 2 heads</td><td>3 (<span class="reg">prev</span>, <span class="reg">cur</span>, copy $s_n$ at $\mathtt{:}$)</td><td>2 (<span class="reg">sum</span>, <span class="reg">init</span>; Head 3 unused)</td></tr>
               <tr><td>Active Layer 2 MLP units</td><td class="win">$2m$ (constant in $n$; $4$ units for $m=2$)</td><td>$3m(n+1)$ (linear in $n$; $6(n+1)$ units for $m=2$)</td></tr>
-              <tr><td>Output length after prompt</td><td>$n + 3$ tokens ($s_1 \dots s_n, \mathtt{:}, s_n, \textsc{eos}$)</td><td>$3$ tokens ($\mathtt{:}, s_n, \textsc{eos}$)</td></tr>
+              <tr><td>Output length after prompt</td><td>$n + 3$ tokens ($s_1 \dots s_n, \mathtt{:}, s_n, \mathrm{EOS}$)</td><td>$3$ tokens ($\mathtt{:}, s_n, \mathrm{EOS}$)</td></tr>
               <tr><td>Certified logit margin</td><td>$&gt; 19$ on all $n+3$ supervised tokens</td><td>$&gt; 19$ on all $3$ supervised tokens</td></tr>
             </tbody>
           </table>
