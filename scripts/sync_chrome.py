@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 VERSIONS = {
-    "/css/style.css": "42",
+    "/css/style.css": "43",
     "/css/deck.css": "42",
     "/assets/theme-toggle.js": "10",
     "/assets/back-to-top.js": "10",
@@ -24,7 +24,7 @@ VERSIONS = {
     "/assets/slides.js": "9",
     "/assets/handcoded-slides.js": "18",
     "/assets/arch-sim.js": "3",
-    "/assets/obfuscate.js": "9",
+    "/assets/obfuscate.js": "10",
 }
 
 FONT_HREF = (
