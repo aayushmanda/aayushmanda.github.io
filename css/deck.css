@@ -2,18 +2,18 @@
   --deck-bg: #ffffff;
   --deck-surface: #f7f8fa;
   --deck-tint: #f6f8fc;
-  --deck-tint-strong: #eef3fa;
+  --deck-tint-strong: #eef4fa;
   --deck-tint-current: #f2f6fc;
-  --deck-fg: #111315;
-  --deck-fg-strong: #0a0c0e;
-  --deck-muted: #4b5563;
+  --deck-fg: #1a1a1a;
+  --deck-fg-strong: #0e1116;
+  --deck-muted: #555555;
   --deck-legend: #374151;
-  --deck-heading: #1b3a6b;
-  --deck-accent: #1b3a6b;
-  --deck-accent-bright: #285192;
-  --deck-border: #d5dae2;
-  --deck-border-mid: #b9c6da;
-  --deck-border-strong: #8fa6c9;
+  --deck-heading: #264a6e;
+  --deck-accent: #3b6b9c;
+  --deck-accent-bright: #3b6b9c;
+  --deck-border: #e2e5ea;
+  --deck-border-mid: #c2d2e4;
+  --deck-border-strong: #9bb6d4;
   --deck-on-accent: #ffffff;
 }
 

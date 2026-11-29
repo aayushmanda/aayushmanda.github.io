@@ -16,20 +16,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 VERSIONS = {
-    "/css/style.css": "40",
-    "/css/deck.css": "40",
+    "/css/style.css": "41",
+    "/css/deck.css": "41",
     "/assets/theme-toggle.js": "10",
     "/assets/back-to-top.js": "10",
     "/assets/lorenz.js": "13",
     "/assets/slides.js": "9",
-    "/assets/handcoded-slides.js": "17",
+    "/assets/handcoded-slides.js": "18",
     "/assets/arch-sim.js": "3",
     "/assets/obfuscate.js": "9",
 }
 
 FONT_HREF = (
     "https://fonts.googleapis.com/css2?"
-    "family=STIX+Two+Text:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap"
+    "family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
 )
 
 DECK_PAGES = {

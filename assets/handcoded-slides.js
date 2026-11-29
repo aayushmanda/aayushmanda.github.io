@@ -221,7 +221,7 @@
   function newSvg(w, h, cls) {
     const id = "hc" + ++uid;
     const svg = node("svg", { viewBox: `0 0 ${w} ${h}`, role: "img", class: cls,
-                              "font-family": "'STIX Two Text', Georgia, serif" });
+                              "font-family": "Optima, Candara, 'URW Classico', 'Source Sans 3', sans-serif" });
     const defs = node("defs", {}, svg);
     svg.mk = {};
     for (const [key, color] of [["o", ORANGE], ["b", BLUE], ["g", GRAY], ["e", GREEN]]) {
