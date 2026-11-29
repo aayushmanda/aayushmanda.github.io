@@ -20,9 +20,7 @@ const PAGES = [
   "/research_blog/handcoded-programs-slides.html",
   "/research_blog/mechanistic-interpretability-nnsight.html",
   "/research_blog/privacy-saturation-noisy-sgd.html",
-  "/research_blog/where-credit-enters-a-computation.html",
   "/research_blog/preference-rankings.html",
-  "/research_blog/process-supervision-slides.html",
   "/404.html",
 ];
 

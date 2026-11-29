@@ -23,7 +23,6 @@ VERSIONS = {
     "/assets/lorenz.js": "15",
     "/assets/slides.js": "9",
     "/assets/handcoded-slides.js": "18",
-    "/assets/arch-sim.js": "3",
     "/assets/obfuscate.js": "10",
 }
 
@@ -34,7 +33,6 @@ FONT_HREF = (
 
 DECK_PAGES = {
     "research_blog/preference-rankings.html",
-    "research_blog/process-supervision-slides.html",
 }
 
 NAV_ITEMS = [
