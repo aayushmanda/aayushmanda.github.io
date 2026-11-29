@@ -22,7 +22,7 @@
   var trail = [];
   var rafId = null;
 
-  var accentColor = "#c8500e";
+  var accentColor = "#1b3a6b";
   var darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
   var motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -31,7 +31,7 @@
       ? document.documentElement.getAttribute("data-theme") === "dark"
       : darkQuery.matches;
     var value = getComputedStyle(document.documentElement).getPropertyValue("--accent");
-    accentColor = value ? value.trim() : isDark ? "#ff9752" : "#c8500e";
+    accentColor = value ? value.trim() : isDark ? "#7aa7e8" : "#1b3a6b";
     if (!rafId) draw();
   }
 
