@@ -79,14 +79,30 @@ const VIEWPORTS = [
             errors.push(`[${scheme}/${vp.name}] ${path}: horizontal overflow detected`);
           }
 
-          // Check non-lazy visible images loaded
-          const brokenImgs = await page.evaluate(() => {
-            return Array.from(document.querySelectorAll("img"))
-              .filter((img) => img.loading !== "lazy" && img.complete && img.naturalWidth === 0)
-              .map((img) => img.getAttribute("src"));
+          // Check non-lazy visible images loaded and have sane rendered proportions
+          const imgIssues = await page.evaluate(() => {
+            const bad = [];
+            for (const img of document.querySelectorAll("img")) {
+              if (img.loading === "lazy") continue;
+              const src = img.getAttribute("src");
+              if (img.complete && img.naturalWidth === 0) {
+                bad.push(`broken: ${src}`);
+                continue;
+              }
+              const r = img.getBoundingClientRect();
+              if (r.width > 0 && r.height > 0 && img.naturalWidth > 0) {
+                const natRatio = img.naturalWidth / img.naturalHeight;
+                const renRatio = r.width / r.height;
+                const ratioDiff = Math.max(natRatio / renRatio, renRatio / natRatio);
+                if (ratioDiff > 2.2) {
+                  bad.push(`distorted (${Math.round(r.width)}x${Math.round(r.height)}): ${src}`);
+                }
+              }
+            }
+            return bad;
           });
-          if (brokenImgs.length > 0) {
-            errors.push(`[${scheme}/${vp.name}] ${path}: broken images: ${brokenImgs.join(", ")}`);
+          if (imgIssues.length > 0) {
+            errors.push(`[${scheme}/${vp.name}] ${path}: image issues: ${imgIssues.join(", ")}`);
           }
 
           // Run axe-core WCAG 2.1 AA audit on desktop for both color schemes

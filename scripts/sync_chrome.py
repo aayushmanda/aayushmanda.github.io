@@ -16,11 +16,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 VERSIONS = {
-    "/css/style.css": "38",
-    "/css/deck.css": "38",
+    "/css/style.css": "40",
+    "/css/deck.css": "40",
     "/assets/theme-toggle.js": "10",
     "/assets/back-to-top.js": "10",
-    "/assets/lorenz.js": "12",
+    "/assets/lorenz.js": "13",
     "/assets/slides.js": "9",
     "/assets/handcoded-slides.js": "17",
     "/assets/arch-sim.js": "3",

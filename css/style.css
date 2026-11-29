@@ -76,6 +76,11 @@ body {
   overflow-x: hidden;
 }
 
+img {
+  max-width: 100%;
+  height: auto;
+}
+
 .visually-hidden:where(:not(:focus-within, :active)) {
   position: absolute !important;
   clip-path: inset(50%) !important;
@@ -163,12 +168,12 @@ a:hover {
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  min-width: 34px;
-  min-height: 34px;
+  width: 34px;
+  height: 34px;
   margin-left: auto;
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: 2px;
+  border-radius: 999px;
   background: transparent;
   color: var(--fg-muted);
   cursor: pointer;
@@ -224,10 +229,7 @@ a:hover {
 }
 
 .home-title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.5rem;
+  display: block;
 }
 
 .cite-authors {
@@ -536,9 +538,9 @@ mjx-container {
 }
 
 .sim-mode {
-  padding: 0.3rem 0.75rem;
+  padding: 0.3rem 0.85rem;
   border: 1px solid var(--border);
-  border-radius: 2px;
+  border-radius: 999px;
   background: var(--bg);
   color: var(--fg-muted);
   font-family: var(--font-serif);
@@ -756,6 +758,7 @@ mjx-container {
 .portrait {
   display: block;
   width: 100%;
+  height: auto;
   aspect-ratio: 4 / 5;
   object-fit: cover;
   object-position: 50% 20%;
@@ -847,11 +850,11 @@ mjx-container {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 36px;
-  min-height: 36px;
-  padding: 0.45rem;
+  width: 36px;
+  height: 36px;
+  padding: 0;
   border: 1px solid var(--border);
-  border-radius: 2px;
+  border-radius: 999px;
   background: var(--bg);
   color: var(--fg-muted);
   box-shadow: none;
@@ -890,10 +893,10 @@ mjx-container {
 .btn {
   display: inline-flex;
   align-items: center;
-  padding: 0.38rem 0.85rem;
+  padding: 0.38rem 0.95rem;
   margin: 0 0.55rem 0.55rem 0;
   border: 1px solid var(--border);
-  border-radius: 2px;
+  border-radius: 999px;
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-serif);
@@ -1345,10 +1348,10 @@ details.proof .math {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 34px;
-  min-height: 34px;
+  width: 34px;
+  height: 34px;
   border: 1px solid var(--border);
-  border-radius: 2px;
+  border-radius: 999px;
   color: var(--fg-muted);
   text-decoration: none;
 }
