@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="color-scheme" content="light dark">
     <title>Poking Inside a Language Model with NNsight - Aayushman</title>
     <meta name="description" content="An introduction to NNsight's tracing-context API for mechanistic interpretability — lazy intervention graphs, proxies, activation patching, and why remote execution changes what's practical to try.">
@@ -10,26 +10,34 @@
     <meta property="og:title" content="Poking Inside a Language Model with NNsight">
     <meta property="og:description" content="How NNsight's tracing-context API makes activation patching, logit-lens probes, and targeted ablations practical without a bespoke hook harness.">
     <meta property="og:url" content="https://aayushmanda.github.io/research_blog/mechanistic-interpretability-nnsight.html">
+    <meta property="og:site_name" content="Aayushman">
     <meta property="og:image" content="https://aayushmanda.github.io/image/profile.jpg">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Poking Inside a Language Model with NNsight">
     <meta name="twitter:description" content="How NNsight's tracing-context API makes activation patching, logit-lens probes, and targeted ablations practical without a bespoke hook harness.">
     <meta name="twitter:image" content="https://aayushmanda.github.io/image/profile.jpg">
+    <meta name="author" content="Aayushman">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#101319" media="(prefers-color-scheme: dark)">
+    <link rel="canonical" href="https://aayushmanda.github.io/research_blog/mechanistic-interpretability-nnsight.html">
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
     <link rel="alternate" type="application/rss+xml" title="Aayushman" href="/feed.xml">
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml">
     <script>
       try {
         var t = localStorage.getItem("theme");
         if (t === "dark" || t === "light") {
           document.documentElement.setAttribute("data-theme", t);
           document.querySelector('meta[name="color-scheme"]').content = t;
+          var tc = t === "dark" ? "#101319" : "#ffffff";
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = tc; });
         }
       } catch (e) {}
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/style.css?v=43">
+    <link rel="stylesheet" href="/css/style.css?v=44">
   </head>
   <body>
     <a class="skip-link visually-hidden" href="#main-content">Skip to content</a>
@@ -38,9 +46,11 @@
       <a href="/papers/">Papers</a>
       <a href="/teaching/">Academic Activities</a>
       <a href="/research_blog/" aria-current="page">Research Blog</a>
-      <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
+      <button class="theme-toggle" type="button">
         <svg class="icon-sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <span class="visually-hidden icon-sun">Switch to light theme</span>
         <svg class="icon-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+        <span class="visually-hidden icon-moon">Switch to dark theme</span>
       </button>
     </nav>
 
@@ -194,7 +204,8 @@ with model.trace() as tracer:
         </div>
       </article>
     </main>
-    <script src="/assets/theme-toggle.js?v=10" defer></script>
+    <script src="/assets/theme-toggle.js?v=11" defer></script>
     <script src="/assets/back-to-top.js?v=10" defer></script>
+    <script src="/assets/enhance.js?v=1" defer></script>
   </body>
 </html>

@@ -114,6 +114,8 @@ def main() -> int:
         if not is_redirect:
             if 'type="application/rss+xml"' not in txt:
                 errors.append(f"{rel}: missing RSS <link rel=\"alternate\">")
+            if '<meta name="theme-color"' not in txt:
+                errors.append(f"{rel}: missing theme-color meta tag")
             if '<main class="page" id="main-content">' not in txt:
                 errors.append(f"{rel}: missing <main class=\"page\" id=\"main-content\">")
             if "class=\"skip-link" not in txt:
@@ -124,9 +126,12 @@ def main() -> int:
         # Track public pages for sitemap/feed verification
         if not is_redirect and not is_noindex and rel != "404.html":
             url_path = "/" + (rel[:-10] if rel.endswith("index.html") else rel)
-            public_pages.add(SITE_ORIGIN + url_path)
+            expected_url = SITE_ORIGIN + url_path
+            public_pages.add(expected_url)
+            if f'<link rel="canonical" href="{expected_url}">' not in txt:
+                errors.append(f"{rel}: missing or mismatched canonical link ({expected_url})")
             if rel.startswith("research_blog/") and rel != "research_blog/index.html":
-                public_posts.add(SITE_ORIGIN + url_path)
+                public_posts.add(expected_url)
 
         # Security: rel="noopener" on target="_blank"
         for m in re.finditer(r'<a\b[^>]*target="_blank"[^>]*>', txt):
@@ -192,7 +197,16 @@ def main() -> int:
 
     # Validate feed.xml
     try:
-        feed_root = ET.parse(ROOT / "feed.xml").getroot()
+        feed_txt = (ROOT / "feed.xml").read_text(encoding="utf-8")
+        for m in re.finditer(r'<\?xml-stylesheet\b[^>]*\bhref="([^"]+)"', feed_txt):
+            xsl_href = m.group(1)
+            if xsl_href.startswith("/"):
+                xsl_target = ROOT / xsl_href.lstrip("/")
+                if not xsl_target.exists():
+                    errors.append(f"feed.xml: broken xml-stylesheet href=\"{xsl_href}\"")
+                else:
+                    referenced.add(str(xsl_target.relative_to(ROOT)))
+        feed_root = ET.fromstring(feed_txt)
         feed_urls = {el.text.strip() for el in feed_root.findall("./channel/item/link") if el.text}
         missing_feed = public_posts - feed_urls
         if missing_feed:

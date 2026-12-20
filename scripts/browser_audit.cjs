@@ -133,19 +133,31 @@ const VIEWPORTS = [
         if (vp.name === "desktop" && scheme === "light") {
           await page.goto(`${BASE_URL}/`, { waitUntil: "domcontentloaded" });
           await page.click(".theme-toggle");
+          await page
+            .waitForFunction(() => document.documentElement.getAttribute("data-theme") === "dark", {
+              timeout: 1500,
+            })
+            .catch(() => {});
           const stateAfter = await page.evaluate(() => ({
             attr: document.documentElement.getAttribute("data-theme"),
             meta: document.querySelector('meta[name="color-scheme"]')?.getAttribute("content"),
+            themeColor: document.querySelector('meta[name="theme-color"]')?.getAttribute("content"),
           }));
-          if (stateAfter.attr !== "dark" || stateAfter.meta !== "dark") {
+          if (stateAfter.attr !== "dark" || stateAfter.meta !== "dark" || stateAfter.themeColor !== "#101319") {
             errors.push(`theme-toggle failed to switch to dark: ${JSON.stringify(stateAfter)}`);
           }
           await page.click(".theme-toggle");
+          await page
+            .waitForFunction(() => document.documentElement.getAttribute("data-theme") === null, {
+              timeout: 1500,
+            })
+            .catch(() => {});
           const stateReset = await page.evaluate(() => ({
             attr: document.documentElement.getAttribute("data-theme"),
             meta: document.querySelector('meta[name="color-scheme"]')?.getAttribute("content"),
+            themeColor: document.querySelector('meta[name="theme-color"]')?.getAttribute("content"),
           }));
-          if (stateReset.attr !== null || stateReset.meta !== "light dark") {
+          if (stateReset.attr !== null || stateReset.meta !== "light dark" || stateReset.themeColor !== "#ffffff") {
             errors.push(`theme-toggle failed to reset to system: ${JSON.stringify(stateReset)}`);
           }
         }
